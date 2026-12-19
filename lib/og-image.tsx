@@ -15,7 +15,9 @@ export async function renderOgImage(opts: {
   let imageDataUri: string | undefined;
 
   if (opts.imagePath) {
-    const absolutePath = path.join(process.cwd(), opts.imagePath);
+    // Every preview image is prerendered at build, so nothing reads this at runtime;
+    // without the comment the bundler traces the whole project into the server output.
+    const absolutePath = path.join(/*turbopackIgnore: true*/ process.cwd(), opts.imagePath);
     const raw = await readFile(absolutePath);
     const png = await sharp(raw)
       .toColorspace("srgb")
