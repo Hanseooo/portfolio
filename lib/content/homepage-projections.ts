@@ -278,7 +278,9 @@ export interface HomepageHackathonProjection {
   start: string;
   end: string;
   /** Every commit time, oldest first. */
-  ticks: string[];
+  /** One per commit, oldest first; `lines` as in PLANTRACE_COMMITS. */
+  ticks: { at: string; lines: number }[];
+  maxLines: number;
   commitCount: number;
   moments: BuildNightMoment[];
   result: {
@@ -304,15 +306,16 @@ function requireCommit(sha: string) {
 }
 
 export function getHomepageHackathon(): HomepageHackathonProjection {
-  const ticks = PLANTRACE_COMMITS.map((commit) => commit.at);
-  const start = ticks[0];
-  const end = ticks[ticks.length - 1];
+  const ticks = PLANTRACE_COMMITS.map(({ at, lines }) => ({ at, lines }));
+  const start = ticks[0].at;
+  const end = ticks[ticks.length - 1].at;
   return {
     heading: "One night. One build.",
-    intro: `PlanTrace, ${HACKATHON.descriptor}, built by me as sole developer for team ${HACKATHON.teamName}, from the first spec at ${start.slice(11, 16)} to the last merge at ${end.slice(11, 16)}. Every tick is one of its ${ticks.length} commits.`,
+    intro: `PlanTrace, ${HACKATHON.descriptor}, built by me as sole developer for team ${HACKATHON.teamName}, from the first spec at ${start.slice(11, 16)} to the last merge at ${end.slice(11, 16)}. Every tick is one of its ${ticks.length} commits, drawn as tall as the lines it changed.`,
     start,
     end,
     ticks,
+    maxLines: Math.max(...ticks.map((tick) => tick.lines)),
     commitCount: ticks.length,
     moments: [
       ...BUILD_NIGHT_MOMENTS.map(({ sha, label }) => {

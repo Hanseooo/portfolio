@@ -140,7 +140,7 @@ async (page) => {
         MOMENTS.forEach(([time, label], i) => {
           assert(m.items[i]?.includes(time) && m.items[i]?.includes(label), `Item ${i + 1} must read "${time} ${label}", reads "${m.items[i]}" (${at})`);
         });
-        assert(/\b101 commits\b/.test(m.text), `Chapter must say "101 commits" (${at})`);
+        assert(/\b101 commits, drawn as tall as the lines it changed\b/.test(m.text), `Chapter must say "101 commits" and what a tick's height means (${at})`);
         // Copy approved by Hans 2026-12-19: sole developer for a team of three, not "solo".
         assert(m.text.includes("built by me as sole developer for team On the Spot") && !/built solo/.test(m.text), `Intro must credit the team (${at})`);
         assert(m.overlaps.length === 0, `Moment labels overlap: ${JSON.stringify(m.overlaps)} (${at})`);
@@ -296,9 +296,15 @@ async (page) => {
           ticks: ticks.length,
           hidden: ticks.filter((t) => Number(getComputedStyle(t).opacity) < 0.01).length,
           dash: getComputedStyle(svg.querySelector("[data-build-axis]")).strokeDashoffset,
+          heights: ticks.map((t) => Math.round(t.getBoundingClientRect().height)),
         };
       });
       assert(state.ticks === 101 && state.hidden === 0 && (parseFloat(state.dash) || 0) === 0, `Without JS the drawing must be complete: ${JSON.stringify(state)}`);
+      // Waveform: a tick spans 2 × (3 + 8·ln(1 + lines)/ln(1 + 1457)) px, so a merge
+      // (0 lines) is 6px and the largest commit (d4c4fa0, 1457 lines) 22px.
+      const { heights } = state;
+      assert(Math.min(...heights) === 6 && Math.max(...heights) === 22 && new Set(heights).size > 8, `Tick heights must follow lines changed: ${heights}`);
+      delete state.heights;
       report.noJs = state;
     } finally {
       await noJs.close();

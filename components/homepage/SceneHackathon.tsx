@@ -5,7 +5,7 @@ import { HomepageSceneFrame } from "@/components/frames";
 import HandoffLink from "@/components/shell/HandoffLink";
 import BuildNightDrawEffect from "@/components/motion/BuildNightDrawEffect";
 import { SECTION_IDS } from "@/lib/anchor-navigation";
-import { axisFraction, axisPoint, type AxisOrientation } from "@/lib/build-night";
+import { axisFraction, axisPoint, tickReach, type AxisOrientation } from "@/lib/build-night";
 import type { HomepageHackathonProjection } from "@/lib/content/homepage-projections";
 
 interface SceneHackathonProps {
@@ -59,8 +59,15 @@ function BuildNightAxis({ data, orientation, className }: { data: HomepageHackat
         className="text-[color:var(--cs-structural-line-strong)]"
       />
       <g className="text-[color:var(--cs-text-secondary)]">
-        {data.ticks.map((at, index) => (
-          <line key={`${at}-${index}`} data-build-tick="" data-at={axisFraction(at, data.start, data.end)} {...cross(at, 7)} {...STROKE} />
+        {data.ticks.map(({ at, lines }, index) => (
+          <line
+            key={`${at}-${index}`}
+            data-build-tick=""
+            data-at={axisFraction(at, data.start, data.end)}
+            data-lines={lines}
+            {...cross(at, tickReach(lines, data.maxLines))}
+            {...STROKE}
+          />
         ))}
       </g>
       {data.moments.map((moment) => (

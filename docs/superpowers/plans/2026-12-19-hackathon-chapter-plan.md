@@ -230,6 +230,7 @@ Outcome: `/projects/plantrace` renders like the other records and the catalogue 
 - No adoption claim for PlanTrace: nobody at a CPDO or LGU has used it since the event.
 - Fixed after the audit: the axis stopped drawing at 1000px on wide screens (pathLength with non-scaling-stroke; the check now reads the line's visible end from pixels, red first), and Previous/Next showed two arrows and now names the neighbouring record (`plantrace-check.cjs`, red first).
 - Draw: moment labels appear as the line reaches them, and from md a jump to the chapter (hero card, nav) plays the rest of the night once, handing back to the scrub past either end of the range. Marks carry `data-at`, replacing the hard-coded 1000 in the effect; one timeline per layout via `gsap.matchMedia`. `hackathon-check.cjs` asserts both (red first).
+- Waveform: each tick is as tall as the lines its commit changed (log scale, 6–22px at desktop), from GitHub commit stats less lockfiles and the vendored .agent/.agents/.claude tooling; merges count 0 since their branch commits carry the lines. Stored as `lines` in `PLANTRACE_COMMITS`; the intro says what height means. Unit tests and `hackathon-check.cjs` red first.
 
 ## Task 9 · Integration and done
 
