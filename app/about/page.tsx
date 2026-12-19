@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import { Fragment } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { PageFamilyFrame, CompactMasthead } from "@/components/frames";
@@ -12,11 +13,12 @@ import { AVAILABILITY, BUILDING_SINCE, getHomepagePersonal } from "@/lib/content
 import { DESTINATIONS, getDestinationHref } from "@/lib/destinations";
 import { HACKATHON } from "@/lib/hackathon";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "About",
-  description: "Meet Hans Amoguis (Hanseo): focused on applied AI, system design, and cloud architecture, learning through building and tech communities.",
-  alternates: { canonical: "/about" },
-};
+  description:
+    "Meet Hans Amoguis (Hanseo): focused on applied AI, system design, and cloud architecture, learning through building and tech communities.",
+  path: "/about",
+});
 
 const proofLinks = [
   { destination: DESTINATIONS.projects, label: "Explore my projects", detail: "AI products, web apps, and business systems." },
