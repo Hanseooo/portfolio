@@ -147,6 +147,23 @@ async (page) => {
         assert(m.clipped.length === 0, `Moment labels clipped by the viewport: ${m.clipped} (${at})`);
         assert(m.truncated === 0, `Moment labels truncated (${at})`);
         assert(m.freezeColor === TOKENS[theme].signal, `Freeze must use --cs-signal, is ${m.freezeColor} (${at})`);
+        // Small signal-colored text (freeze time and label, See PlanTrace) must meet WCAG AA, 4.5:1, on the section.
+        const smallSignal = await page.evaluate(() => {
+          const rgb = (c) => c.match(/[\d.]+/g).slice(0, 3).map(Number);
+          const lum = ([r, g, b]) => [r, g, b].map((v) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+          const ratio = (a, b) => { const [x, y] = [lum(rgb(a)), lum(rgb(b))].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+          const section = document.getElementById("hackathon");
+          const bg = getComputedStyle(section).backgroundColor;
+          const signal = getComputedStyle(document.documentElement).getPropertyValue("--cs-signal-text").trim();
+          const probe = document.createElement("span");
+          probe.style.color = signal;
+          section.append(probe);
+          const signalRgb = getComputedStyle(probe).color;
+          probe.remove();
+          const small = [...section.querySelectorAll("time, span, a")].filter((el) => getComputedStyle(el).color === signalRgb && parseFloat(getComputedStyle(el).fontSize) < 24);
+          return { bg, count: small.length, worst: Math.min(...small.map((el) => ratio(getComputedStyle(el).color, bg))) };
+        });
+        assert(smallSignal.count >= 3 && smallSignal.worst >= 4.5, `Small red text must reach 4.5:1 on the section: ${JSON.stringify(smallSignal)} (${at})`);
         const tokenValues = await page.evaluate(() => {
           const s = getComputedStyle(document.documentElement);
           const probe = document.createElement("span");

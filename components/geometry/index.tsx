@@ -128,7 +128,7 @@ export function CompassArc({ className = "", hatch = false, bearing }: { classNa
 export function IndexMark({ position, className = "" }: { position: number; className?: string }) {
   return (
     <span className={`flex items-center gap-4 ${className}`}>
-      <span className="font-[family-name:var(--font-display)] text-4xl font-black leading-none text-[color:var(--cs-signal-text)]">
+      <span className="font-[family-name:var(--font-display)] text-4xl font-black leading-none text-[color:var(--cs-signal)]">
         {String(position).padStart(2, "0")}
       </span>
       <span aria-hidden="true" className="h-px w-12 bg-[color:var(--cs-structural-line-strong)]" />

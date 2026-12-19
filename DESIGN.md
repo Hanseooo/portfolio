@@ -91,7 +91,8 @@ Use the `--cs-*` variables. Never write hex values in components.
 | `--cs-text-secondary` | `#52524E` | `#A1A1AA` | Supporting text, metadata |
 | `--cs-structural-line` | ink 15% | white 10% | Hairlines, grid |
 | `--cs-structural-line-strong` | ink 40% | white 25% | Rules that separate groups, geometry strokes |
-| `--cs-signal` / `--cs-signal-text` | `#E10600` red | `#00E5FF` ice | Accent: fields (light), type, rules, index numerals |
+| `--cs-signal` | `#E10600` red | `#00E5FF` ice | Accent: fields (light), large type, rules, marks, index numerals |
+| `--cs-signal-text` | `#C00500` red | `#00E5FF` ice | Red text under 24px: links, labels, small type. Darker so it passes AA on both light surfaces |
 | `--cs-signal-inverse` | `#FFFFFF` | `#080909` | Text on a solid signal fill |
 | `--cs-focus-ring` | `#E10600` | `#00E5FF` | Focus outlines |
 | `--cs-error` | `#DC2626` | `#EF4444` | Errors: an invalid form field's underline and error line, the error-page rule. Always paired with an icon and text, since it sits close to the light signal red |
@@ -122,6 +123,7 @@ In dark mode, ice blue appears only in type, rules, index numerals, and focus ri
 | White on red `#E10600` | 4.97:1 | All text |
 | Red on paper `#FBFAF7` | 4.76:1 | Normal text, bold preferred |
 | Red on ivory `#F3F0E9` | 4.36:1 | Large text (24px or larger, bold), rules, marks. **Not body text** |
+| Text red `#C00500` on ivory / paper | 5.65:1 / 6.17:1 | All text (`--cs-signal-text`) |
 | Ink on red | 3.68:1 | Large text and graphics only |
 | Ice on black | 13.65:1 | All text |
 

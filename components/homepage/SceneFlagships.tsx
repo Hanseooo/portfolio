@@ -129,7 +129,7 @@ function FlagshipRecord({
       >
         {/* Index with a leader line pointing at the plate */}
         <div className={`mb-6 flex items-center gap-4 ${reversed ? "" : "lg:flex-row-reverse"}`}>
-          <span className="font-[family-name:var(--font-display)] text-5xl font-black leading-none text-[color:var(--cs-signal-text)] md:text-6xl">
+          <span className="font-[family-name:var(--font-display)] text-5xl font-black leading-none text-[color:var(--cs-signal)] md:text-6xl">
             {String(index + 1).padStart(2, "0")}
           </span>
           <span aria-hidden="true" className="h-px flex-1 bg-[color:var(--cs-structural-line-strong)]" />

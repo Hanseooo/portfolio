@@ -22,7 +22,7 @@ export default function ProofFigure({ data, size = "standard" }: ProofFigureProp
       aria-label={`${data.value} ${data.label}`}
     >
       <span
-        className={`font-[family-name:var(--font-display)] uppercase leading-none text-[color:var(--cs-signal-text)] ${
+        className={`font-[family-name:var(--font-display)] uppercase leading-none text-[color:var(--cs-signal)] ${
           isCompact ? "text-2xl" : "text-[clamp(2.5rem,6vw,4rem)]"
         }`}
       >
