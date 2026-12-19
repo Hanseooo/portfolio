@@ -277,11 +277,9 @@ export interface HomepageHackathonProjection {
   intro: string;
   start: string;
   end: string;
-  /** Every commit time, oldest first. */
   /** One per commit, oldest first; `lines` as in PLANTRACE_COMMITS. */
   ticks: { at: string; lines: number }[];
   maxLines: number;
-  commitCount: number;
   moments: BuildNightMoment[];
   result: {
     photo: { image: StaticImageData; alt: string };
@@ -316,7 +314,6 @@ export function getHomepageHackathon(): HomepageHackathonProjection {
     end,
     ticks,
     maxLines: Math.max(...ticks.map((tick) => tick.lines)),
-    commitCount: ticks.length,
     moments: [
       ...BUILD_NIGHT_MOMENTS.map(({ sha, label }) => {
         const { at } = requireCommit(sha);

@@ -10,7 +10,7 @@ import GitHubPanel from "@/components/sections/GitHubPanel";
 export const metadata: Metadata = pageMetadata({
   title: "Projects",
   description:
-    "Selected full-stack and AI product engineering projects by Hans Amoguis, including PlanTrace, Le Doux, Clarift, and SimplyNote.",
+    "Selected full-stack and AI product engineering projects by Hans Amoguis, including PlanTrace (a plan consistency checker for city LGUs), Le Doux, Clarift, and SimplyNote.",
   path: "/projects",
 });
 

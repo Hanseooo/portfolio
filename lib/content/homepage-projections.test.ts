@@ -24,7 +24,6 @@ describe("build night", () => {
   it("draws every PlanTrace commit and the eight moments of the night", () => {
     const night = getHomepageHackathon();
     expect(night.ticks.length).toBe(101);
-    expect(night.commitCount).toBe(101);
     // Lines changed, from GitHub's commit stats less lockfiles and agent tooling
     // (captured 2026-12-19): the first commit 441, the largest d4c4fa0 1457; the
     // last commit is a merge, whose lines its branch's commits already carry.

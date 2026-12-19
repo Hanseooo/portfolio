@@ -1,6 +1,7 @@
 // lib/projects.ts
 import planTraceFindings from "@/app/assets/projects/plantrace/screen-findings.webp";
 import planTraceMatrix from "@/app/assets/projects/plantrace/screen-ccc-matrix.webp";
+import { DESTINATIONS, getDestinationHref } from "@/lib/destinations";
 import { HACKATHON_AWARD } from "@/lib/hackathon";
 import simplyNoteHero from "@/app/assets/projects/simplyNote/hero.webp"
 import simplyNote1 from "@/app/assets/projects/simplyNote/1.webp";
@@ -408,7 +409,7 @@ export const projects: Project[] = [
     gallery: [planTraceFindings, planTraceMatrix],
     github: "https://github.com/Hanseooo/PlanTrace",
     live: "https://plan-trace-gov.vercel.app",
-    award: { text: HACKATHON_AWARD, href: "/#hackathon" },
+    award: { text: HACKATHON_AWARD, href: getDestinationHref(DESTINATIONS["scene-hackathon"]) },
     updated: "2026-12-19",
   },
   {
