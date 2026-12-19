@@ -17,12 +17,15 @@ export type ContactState =
 
 const RESEND_URL = "https://api.resend.com/emails";
 const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+// Per provider call: a hung provider ends in the send error instead of holding the form open.
+const PROVIDER_TIMEOUT_MS = 5_000;
 
 async function passesChallenge(token: string, secret: string) {
   const response = await fetch(SITEVERIFY_URL, {
     method: "POST",
     body: new URLSearchParams({ secret, response: token }),
     cache: "no-store",
+    signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
   });
   if (!response.ok) return false;
   const outcome = (await response.json()) as { success?: boolean };
@@ -86,6 +89,7 @@ export async function sendContactMessage(_prev: ContactState, formData: FormData
       },
       body: JSON.stringify(buildEmail(result.data, env.from, env.to)),
       cache: "no-store",
+      signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
     });
     if (!response.ok) {
       // Resend's error body names the bad field ("Invalid `from` field"). It never echoes the key or the message.

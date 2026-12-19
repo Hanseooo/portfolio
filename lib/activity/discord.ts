@@ -1,3 +1,4 @@
+import { PROVIDER_TIMEOUT_MS, isTimeout } from "@/lib/activity/config";
 import { ActivityConfigError, getDiscordEnv } from "@/lib/activity/env";
 import type {
   ActivityErrorCode,
@@ -109,7 +110,9 @@ function getActivityTypeLabel(type: number | undefined) {
 export async function getDiscordActivity(): Promise<ActivityResponse<DiscordActivity>> {
   try {
     const { userId } = getDiscordEnv();
-    const response = await fetch(`https://api.lanyard.rest/v1/users/${userId}`);
+    const response = await fetch(`https://api.lanyard.rest/v1/users/${userId}`, {
+      signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+    });
 
     if (!response.ok) {
       if (response.status === 429) {
@@ -216,6 +219,9 @@ export async function getDiscordActivity(): Promise<ActivityResponse<DiscordActi
         "missing_config",
         "Discord activity is unavailable right now."
       );
+    }
+    if (isTimeout(error)) {
+      return buildErrorResponse("provider_unavailable", "Lanyard API did not answer in time.");
     }
 
     return buildErrorResponse("internal_error", "Unexpected Discord activity error.");
