@@ -197,7 +197,7 @@ export const projects: Project[] = [
       "Research console for browsing generation runs, scene splits, and character references",
       "Character-identity labelling with conflict adjudication, scored with precision, recall, and F1",
     ],
-    role: "Solo developer, 3-person research team",
+    role: "Solo developer, with 3 researchers",
     kind: "Capstone",
     stack: [
       "Next.js 16",
@@ -400,7 +400,7 @@ export const projects: Project[] = [
       "Zone conflict check",
       "Editable PPA table with the source page beside each row",
     ],
-    role: "Sole developer",
+    role: "Sole developer, team of 3",
     kind: "Hackathon",
     stack: ["Next.js", "FastAPI", "PostgreSQL (Supabase)", "LangChain"],
     integrations: ["Gemini", "OpenRouter"],

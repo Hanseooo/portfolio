@@ -224,6 +224,12 @@ Outcome: `/projects/plantrace` renders like the other records and the catalogue 
 - **OD-5:** keep `md`.
 - **OD-7:** certificate image left out (Hans believes its body text is a printing error). No caption support added.
 
+## Decisions 2026-12-19 (Hans, after the audit)
+
+- Copy: the intro says "built by me as sole developer for team On the Spot" instead of "built solo"; the team line gives roles (Catherine: pitch and slides; Aaron: demo video); the result adds the field, "of 7 entries (6 teams, 1 solo)"; PlanTrace's role is "Sole developer, team of 3"; StoryBuddy's role is "Solo developer, with 3 researchers" (three researchers plus Hans); the hero intro opens "IT student at Holy Cross of Davao College, graduating 2027." `HACKATHON.members` now holds `{ name, role }`. `hackathon-check.cjs` asserts the new copy (red on the old copy first).
+- No adoption claim for PlanTrace: nobody at a CPDO or LGU has used it since the event.
+- Fixed after the audit: the axis stopped drawing at 1000px on wide screens (pathLength with non-scaling-stroke; the check now reads the line's visible end from pixels, red first), and Previous/Next showed two arrows and now names the neighbouring record (`plantrace-check.cjs`, red first).
+
 ## Task 9 · Integration and done
 
 > **Partial 2026-12-19.** `pnpm test && pnpm lint && pnpm build` exit 0 (8 files, 24 tests; lint 0 errors, 26 pre-existing warnings; 43/43 pages). Two earlier build attempts failed with `sharp` out of memory on OG images while the dev server and browser ran; it passes with the browser closed.

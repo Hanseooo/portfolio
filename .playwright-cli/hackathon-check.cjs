@@ -141,6 +141,8 @@ async (page) => {
           assert(m.items[i]?.includes(time) && m.items[i]?.includes(label), `Item ${i + 1} must read "${time} ${label}", reads "${m.items[i]}" (${at})`);
         });
         assert(/\b101 commits\b/.test(m.text), `Chapter must say "101 commits" (${at})`);
+        // Copy approved by Hans 2026-12-19: sole developer for a team of three, not "solo".
+        assert(m.text.includes("built by me as sole developer for team On the Spot") && !/built solo/.test(m.text), `Intro must credit the team (${at})`);
         assert(m.overlaps.length === 0, `Moment labels overlap: ${JSON.stringify(m.overlaps)} (${at})`);
         assert(m.clipped.length === 0, `Moment labels clipped by the viewport: ${m.clipped} (${at})`);
         assert(m.truncated === 0, `Moment labels truncated (${at})`);
@@ -164,7 +166,7 @@ async (page) => {
           link: el.querySelector('a[href="/projects/plantrace"]')?.textContent.trim(),
           images: el.querySelectorAll("img").length,
         }));
-        for (const fact of ["Overall Champion", "Davao Student Startup Summit 4: Hackathon Edition", "November 14–15, 2026", "On the Spot", "Hans Amoguis", "Catherine Arnado", "Aaron Seth Nagtalon"]) {
+        for (const fact of ["Overall Champion", "Davao Student Startup Summit 4: Hackathon Edition", "November 14–15, 2026", "of 7 entries (6 teams, 1 solo)", "On the Spot", "Hans Amoguis, development", "Catherine Arnado, pitch and slides", "Aaron Seth Nagtalon, demo video"]) {
           assert(result.text.includes(fact), `Result block must say "${fact}" (${at})`);
         }
         assert(result.link, `Result block must link to /projects/plantrace (${at})`);

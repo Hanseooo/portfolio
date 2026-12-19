@@ -141,7 +141,7 @@ export function getHomepageIdentity(): HomepageIdentityProjection {
     name: "Hans Amoguis",
     roleStatement: SITE_HEADLINE,
     introduction:
-      "I build maintainable full-stack and AI products with clear architecture, clean implementation, and practical user experience.",
+      "IT student at Holy Cross of Davao College, graduating 2027. I build maintainable full-stack and AI products with clear architecture, clean implementation, and practical user experience.",
     immediateProof: [
       leDouxProof,
       hackathonProof(),
@@ -288,7 +288,8 @@ export interface HomepageHackathonProjection {
     dates: string;
     organizedBy: string;
     teamName: string;
-    members: readonly string[];
+    field: string;
+    members: readonly { name: string; role: string }[];
     projectHref: string;
     projectLinkLabel: string;
   };
@@ -308,7 +309,7 @@ export function getHomepageHackathon(): HomepageHackathonProjection {
   const end = ticks[ticks.length - 1];
   return {
     heading: "One night. One build.",
-    intro: `PlanTrace, ${HACKATHON.descriptor}, built solo from the first spec at ${start.slice(11, 16)} to the last merge at ${end.slice(11, 16)}. Every tick is one of its ${ticks.length} commits.`,
+    intro: `PlanTrace, ${HACKATHON.descriptor}, built by me as sole developer for team ${HACKATHON.teamName}, from the first spec at ${start.slice(11, 16)} to the last merge at ${end.slice(11, 16)}. Every tick is one of its ${ticks.length} commits.`,
     start,
     end,
     ticks,
@@ -326,6 +327,7 @@ export function getHomepageHackathon(): HomepageHackathonProjection {
       event: HACKATHON.event,
       dates: HACKATHON.dates,
       organizedBy: `Organized by DICE, opening ${HACKATHON.occasion}`,
+      field: HACKATHON.field,
       teamName: HACKATHON.teamName,
       members: HACKATHON.members,
       projectHref: `/projects/${HACKATHON.projectSlug}`,

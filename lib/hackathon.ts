@@ -7,8 +7,14 @@ export const HACKATHON = {
   occasion: "Davao Startup Week 2026",
   dates: "November 14–15, 2026",
   teamName: "On the Spot",
-  members: ["Hans Amoguis", "Catherine Arnado", "Aaron Seth Nagtalon"],
+  members: [
+    { name: "Hans Amoguis", role: "development" },
+    { name: "Catherine Arnado", role: "pitch and slides" },
+    { name: "Aaron Seth Nagtalon", role: "demo video" },
+  ],
   result: "Overall Champion",
+  /** As Hans gave it on 2026-12-19. */
+  field: "7 entries (6 teams, 1 solo)",
   projectSlug: "plantrace",
   descriptor: "a plan consistency checker for city LGUs",
 } as const;

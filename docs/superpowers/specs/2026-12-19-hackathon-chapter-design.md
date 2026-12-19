@@ -155,7 +155,7 @@ A new record in `lib/projects.ts`. Its content is taken from the PlanTrace READM
 - `features`: duplicate check, orphan check, CCC pairs with matrix and Excel export, zone conflict check, editable PPA table with the source page beside each row.
 - `stack`: Next.js, FastAPI, PostgreSQL (Supabase), LangChain. `integrations`: Gemini, with OpenRouter as fallback.
 - `pipeline`: Upload → Extract → Confirm → Check → Review → Export.
-- `role`: "Sole developer". The overview ends with one sentence: commits under Aaron's GitHub account came from his laptop, which Hans used as a second machine to work in parallel.
+- `role`: "Sole developer, team of 3" (was "Sole developer"; changed 2026-12-19, see the plan's later decisions). The overview ends with one sentence: commits under Aaron's GitHub account came from his laptop, which Hans used as a second machine to work in parallel.
 - `github: "https://github.com/Hanseooo/PlanTrace"`. `live: "https://plan-trace-gov.vercel.app"` (OD-3).
 - `gallery` and `heroImage`: the screenshots, plus the certificate photo captioned with what the certificate says, never "champion".
 
@@ -265,14 +265,15 @@ Each test is shown red first: for example, the chapter projection test fails bef
 
 **Chapter 05**
 - Heading: One night. One build.
-- Line under it: "PlanTrace, a plan consistency checker for city LGUs, built solo from the first spec at 21:56 to the last merge at 07:04. Every tick is one of its 101 commits."
+- Line under it: "PlanTrace, a plan consistency checker for city LGUs, built by me as sole developer for team On the Spot, from the first spec at 21:56 to the last merge at 07:04. Every tick is one of its 101 commits."
 - The moment labels are fixed by the US-02 table.
 
 **Result block**
 - Overall Champion
+- of 7 entries (6 teams, 1 solo)
 - Davao Student Startup Summit 4: Hackathon Edition · November 14–15, 2026
 - Organized by DICE, opening Davao Startup Week 2026
-- Team On the Spot: Hans Amoguis, Catherine Arnado, Aaron Seth Nagtalon
+- Team On the Spot: Hans Amoguis, development · Catherine Arnado, pitch and slides · Aaron Seth Nagtalon, demo video
 - Link: See PlanTrace
 
 **About sentence (AC-19)**

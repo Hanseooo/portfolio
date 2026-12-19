@@ -159,12 +159,15 @@ export default function SceneHackathon({ data }: SceneHackathonProps) {
           <h3 className="font-[family-name:var(--font-display)] text-3xl font-black uppercase leading-tight tracking-tight text-[color:var(--cs-text-primary)]">
             {result.value}
           </h3>
+          <p className="mt-1 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-[color:var(--cs-text-secondary)]">
+            of {result.field}
+          </p>
           <p className="mt-3 text-base leading-relaxed text-[color:var(--cs-text-primary)]">
             {result.event} · {result.dates}
           </p>
           <p className="mt-1 text-sm leading-relaxed text-[color:var(--cs-text-secondary)]">{result.organizedBy}</p>
           <p className="mt-4 text-sm leading-relaxed text-[color:var(--cs-text-secondary)]">
-            Team {result.teamName}: {result.members.join(", ")}
+            Team {result.teamName}: {result.members.map(({ name, role }) => `${name}, ${role}`).join(" · ")}
           </p>
           <HandoffLink
             href={result.projectHref}
