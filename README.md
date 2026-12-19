@@ -38,7 +38,6 @@ This portfolio is built around **"Constructed Signal"**, an editorial visual lan
 - **GSAP 3 + ScrollTrigger:** Desktop depth effects and compositor-unblocked parallax
 - **Framer Motion 12:** Structured text reveals, presence animations, and route handoff overlays
 - **Lenis 1.3:** Desktop smooth scrolling with capability-gated runtime policy
-- **@use-gesture/react:** Touch and pointer gesture utilities
 
 ---
 
