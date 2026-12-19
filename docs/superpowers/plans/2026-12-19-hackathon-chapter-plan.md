@@ -54,16 +54,18 @@ Times shown as `HH:MM` are sliced from the ISO string (`at.slice(11, 16)`). Neve
 
 ## Task 1 · Event record and commit snapshot
 
+> **Done 2026-12-19** (`ca1a44e`). 101 entries, first/last and all 11 hourly counts match; all 7 moment SHAs present. Lint exit 0 (26 warnings, all pre-existing, none in new files).
+
 Outcome: one record holds the SH-01 facts, and the commit snapshot is committed. No UI change.
 
-- [ ] Generate the snapshot, pinned to head `d70a91e9c0e8c78ac44df0d52e6f8a23e381d14c` so later pushes to `main` cannot change it. Write the raw list to a scratch directory outside the repo (`$SCRATCH` below):
+- [x] Generate the snapshot, pinned to head `d70a91e9c0e8c78ac44df0d52e6f8a23e381d14c` so later pushes to `main` cannot change it. Write the raw list to a scratch directory outside the repo (`$SCRATCH` below):
   ```bash
   gh api --paginate "repos/Hanseooo/PlanTrace/commits?sha=d70a91e9c0e8c78ac44df0d52e6f8a23e381d14c&per_page=100" \
     --jq '.[] | [.sha[0:7], .commit.committer.date] | @tsv' > "$SCRATCH/pt.tsv"
   ```
   Convert each UTC time to `+08:00` and write `lib/plantrace-commits.ts`, oldest first, with a header comment naming the repo, head SHA, capture date, "committer dates", and the command above.
-- [ ] Verify the file before using it: 101 entries; first `{ sha: "6a01da9", at: "2026-11-14T21:56:39+08:00" }`; last `{ sha: "d70a91e", at: "2026-11-15T07:04:08+08:00" }`; counts per hour `21:1 22:2 23:22 00:3 01:5 02:8 03:18 04:25 05:11 06:4 07:2`. Any mismatch: stop and report, do not edit the data.
-- [ ] Create `lib/hackathon.ts` beside `lib/experience.ts`:
+- [x] Verify the file before using it: 101 entries; first `{ sha: "6a01da9", at: "2026-11-14T21:56:39+08:00" }`; last `{ sha: "d70a91e", at: "2026-11-15T07:04:08+08:00" }`; counts per hour `21:1 22:2 23:22 00:3 01:5 02:8 03:18 04:25 05:11 06:4 07:2`. Any mismatch: stop and report, do not edit the data.
+- [x] Create `lib/hackathon.ts` beside `lib/experience.ts`:
   - `HACKATHON` with the SH-01 literals: event `"Davao Student Startup Summit 4: Hackathon Edition"`, organizer `"DICE (Davao Interschool Computer Enthusiasts)"`, occasion `"Davao Startup Week 2026"`, dates `"November 14–15, 2026"`, team name `"On the Spot"`, members `["Hans Amoguis", "Catherine Arnado", "Aaron Seth Nagtalon"]`, result `"Overall Champion"`, project slug `"plantrace"`, descriptor `"a plan consistency checker for city LGUs"`.
   - `HACKATHON_AWARD = "Overall Champion, Davao Student Startup Summit 4: Hackathon Edition (November 2026)"`, built from `HACKATHON` fields.
   - `BUILD_NIGHT_MOMENTS`, each a commit SHA and label (SH-02: a moment points at a commit, so its time cannot drift from its tick):
@@ -79,17 +81,19 @@ Outcome: one record holds the SH-01 facts, and the commit snapshot is committed.
     | `7c9e3b0` | CCC matrix |
 
   - `CODE_FREEZE = { at: "2026-11-15T06:29:00+08:00", label: "Code freeze" }` with a comment citing PlanTrace PRD §1 (not a commit).
-- [ ] `pnpm lint` exits 0.
+- [x] `pnpm lint` exits 0.
 
 ## Task 2 · Chapter projection (Vitest, seam 1)
 
+> **Done** (`ca1a44e`). Red: `TypeError: getHomepageHackathon is not a function`. Green 2/2. Broken on purpose (04:23 → 04:24 in the snapshot): red on the moment times.
+
 Outcome: `getHomepageHackathon()` returns the drawing's data, proven against spec literals.
 
-- [ ] Red: add to `lib/content/homepage-projections.test.ts` a `describe("build night")` that calls `getHomepageHackathon()` and expects:
+- [x] Red: add to `lib/content/homepage-projections.test.ts` a `describe("build night")` that calls `getHomepageHackathon()` and expects:
   - `ticks.length === 101`, `ticks[0] === "2026-11-14T21:56:39+08:00"`, `ticks[100] === "2026-11-15T07:04:08+08:00"`, `start`/`end` equal to those two, `commitCount === 101`;
   - `moments.map(m => [m.time, m.label])` equal to, in order: `["21:56","Spec written"]`, `["00:17","Skeleton deployed"]`, `["01:30","Demo city seeded"]`, `["03:07","AI upload and extraction"]`, `["04:23","Planner review table"]`, `["04:59","Duplicate, orphan and zone checks"]`, `["05:38","CCC matrix"]`, `["06:29","Code freeze"]`, and only the last has `freeze: true`.
   Run `pnpm test lib/content/homepage-projections.test.ts`. Expected red: `getHomepageHackathon` is not exported.
-- [ ] Implement `getHomepageHackathon()` in `homepage-projections.ts` under a new `// ─── Scene 05: Hackathon` banner, following `requireProject`'s pattern: a moment whose SHA is missing from `PLANTRACE_COMMITS` throws. Shape:
+- [x] Implement `getHomepageHackathon()` in `homepage-projections.ts` under a new `// ─── Scene 05: Hackathon` banner, following `requireProject`'s pattern: a moment whose SHA is missing from `PLANTRACE_COMMITS` throws. Shape:
   ```ts
   interface HomepageHackathonProjection {
     heading: string;          // Appendix B: "One night. One build."
@@ -103,27 +107,35 @@ Outcome: `getHomepageHackathon()` returns the drawing's data, proven against spe
   }
   ```
   Result strings come from `HACKATHON` (Appendix B: "Organized by DICE, opening Davao Startup Week 2026", "See PlanTrace", `projectHref: "/projects/plantrace"`). Update the file's header comment from "six homepage scenes" to "seven".
-- [ ] Rerun the command: green. Existing hero test still green.
+- [x] Rerun the command: green. Existing hero test still green.
 
 ## Task 3 · Axis geometry (Vitest, seam 2)
 
+> **Done** (`ca1a44e`). Red: `Cannot find module './build-night'`. Green 2/2. Broken on purpose (x/y swapped): 2 failed.
+
 Outcome: one pure function places a time on the axis for both orientations.
 
-- [ ] Red: create `lib/build-night.test.ts` (style of `lib/construction-site.test.ts`), with `start = "2026-11-14T21:56:39+08:00"`, `end = "2026-11-15T07:04:08+08:00"`, length 1000:
+- [x] Red: create `lib/build-night.test.ts` (style of `lib/construction-site.test.ts`), with `start = "2026-11-14T21:56:39+08:00"`, `end = "2026-11-15T07:04:08+08:00"`, length 1000:
   - `axisPoint(start, …, "horizontal", 1000)` → `{ x: 0, y: 0 }`; `axisPoint(end, …, "horizontal", 1000)` → `{ x: 1000, y: 0 }`; `axisPoint(end, …, "vertical", 1000)` → `{ x: 0, y: 1000 }`.
   - Freeze `"2026-11-15T06:29:00+08:00"`: `axisFraction` ≈ `0.93583` (`toBeCloseTo(…, 4)`; hand-worked: 30 741 s of a 32 849 s span), and it lies between `05:38:40` (≈ `0.84389`) and `07:04:08` (1) in both orientations.
   Run `pnpm test lib/build-night.test.ts`. Expected red: module not found.
-- [ ] Implement `lib/build-night.ts`: `axisFraction` = `(Date.parse(at) - Date.parse(start)) / (Date.parse(end) - Date.parse(start))`; `axisPoint` puts `fraction * length` on x (horizontal) or y (vertical). Nothing else.
-- [ ] Rerun: green.
+- [x] Implement `lib/build-night.ts`: `axisFraction` = `(Date.parse(at) - Date.parse(start)) / (Date.parse(end) - Date.parse(start))`; `axisPoint` puts `fraction * length` on x (horizontal) or y (vertical). Nothing else.
+- [x] Rerun: green.
 
 ## Task 4 · Chapter 05 static drawing and seven-chapter navigation
+
+> **Done** (`59bc692`). Red: `#hackathon` not found; restructure "Wrong section order"; defects "must contain all seven chapters". Green: `hackathon-check` static pass at 1440/768/375/320 × light/dark.
+> - **OD-5: `md`.** At 768 all eight labels render horizontally with no overlap, clipping or truncation (measured). The 04:23 and 05:38 labels come within a few px and "Duplicate, orphan and zone checks" wraps to four lines; switching to `lg` is one prefix change if Hans finds it cramped.
+> - **Drift:** there is no "03 · TECH STACK" eyebrow (removed in `e7366f4`). Kept the "05 · Hackathon" mono eyebrow anyway as the chapter's number; drop it if Hans prefers.
+> - **Pre-existing failures, not caused here** (same errors with this work stashed): `homepage-restructure-check.cjs` fails at "Last Selected Work link" (the GitHub panel now comes last) and points at port 3123; `confirmed-defects-check.cjs` times out waiting for `.hm-grid` (heatmap does not render in local dev). With only the stale link assertion skipped in a scratch copy, the restructure check passes in full (7 rail entries, active state, order, reveals, clean console). The defects check passes its seven-chapter loop, including `activeElement.id === "hackathon"`, before the heatmap step.
+> - `innerText` applies `uppercase`, so the result-block assertion reads `textContent`.
 
 Outcome: the server renders the finished drawing as chapter 05; nav and mobile menu list seven chapters. Covers AC-05, AC-06, AC-07, AC-09, AC-10, AC-11 (static parts).
 
 Files: `lib/destinations.ts`, `lib/anchor-navigation.ts`, `components/homepage/HomepageChapterNav.tsx`, `components/homepage/ScenePresence.tsx` (`sceneNumber="06"`), `components/homepage/SceneContact.tsx` (`sceneNumber="07"`), `components/homepage/index.ts`, `app/page.tsx`, new `components/homepage/SceneHackathon.tsx`, `.playwright-cli/homepage-restructure-check.cjs`, `.playwright-cli/confirmed-defects-check.cjs`, new `.playwright-cli/hackathon-check.cjs`.
 
-- [ ] Red (existing checks, updated, never loosened): in both existing checks change the list to `["01 Identity", "02 Selected Work", "03 Capabilities", "04 Experience", "05 Hackathon", "06 Presence", "07 Contact"]` and the count to 7 (fix the "six" messages too). Run both against `pnpm dev`; expected red: rail has 6 entries / no "Go to section 05 Hackathon" button. The rail only shows from 1680px (`app/globals.css:262`); keep the viewport those checks already use.
-- [ ] Red (new check, static part): write `.playwright-cli/hackathon-check.cjs` in the house style (`pipeline-check.cjs`: function expression, `assert`, console and pageerror collected, clean console asserted at the end). With `page.emulateMedia({ reducedMotion: "reduce" })` so the static drawing is what is measured, for widths 1440, 768, 375, 320 and both themes (set the theme the way `theme-transition-check.cjs` does):
+- [x] Red (existing checks, updated, never loosened): in both existing checks change the list to `["01 Identity", "02 Selected Work", "03 Capabilities", "04 Experience", "05 Hackathon", "06 Presence", "07 Contact"]` and the count to 7 (fix the "six" messages too). Run both against `pnpm dev`; expected red: rail has 6 entries / no "Go to section 05 Hackathon" button. The rail only shows from 1680px (`app/globals.css:262`); keep the viewport those checks already use.
+- [x] Red (new check, static part): write `.playwright-cli/hackathon-check.cjs` in the house style (`pipeline-check.cjs`: function expression, `assert`, console and pageerror collected, clean console asserted at the end). With `page.emulateMedia({ reducedMotion: "reduce" })` so the static drawing is what is measured, for widths 1440, 768, 375, 320 and both themes (set the theme the way `theme-transition-check.cjs` does):
   - `#hackathon` exists and is labelled by its heading.
   - The visible drawing has exactly 101 `[data-build-tick]` elements, all inside `aria-hidden` markup. At 1440 the axis is horizontal: the first tick's left edge equals the axis start and the last tick's right edge the axis end (±1px); the freeze marker's x lies between the 05:38 and 07:04 markers. At 375 and 320 the axis is vertical (tick y increases with time) and no horizontal scroll (`scrollWidth <= innerWidth`).
   - `#hackathon ol` has 8 items whose text, in order, contains the US-02 times and labels; the chapter text contains "101 commits".
@@ -133,47 +145,62 @@ Files: `lib/destinations.ts`, `lib/anchor-navigation.ts`, `components/homepage/H
   - The chapter's text has no `/\bS[0-6]\b/` match and no "slice".
   - The result block has "Overall Champion", the full event name, "November 14–15, 2026", "On the Spot" and the three names, and a link to `/projects/plantrace`; no `<img>` in the result block (OD-4).
   Run it; expected red: `#hackathon` not found.
-- [ ] Register the chapter: add `"scene-hackathon"` to `DestinationId` and `DESTINATIONS` (`fragment: "hackathon"`, label `"05 Hackathon"`, accessibleName `"Go to section 05 Hackathon"`); renumber Presence to `"06 Presence"` / "Go to section 06 Presence" and Contact to `"07 Contact"` / "Go to section 07 Contact"; insert it after `scene-experience` in `HOMEPAGE_CHAPTER_SEQUENCE`. Add `hackathon: "hackathon"` to `SECTION_IDS`. In `HomepageChapterNav.tsx` add `SECTION_IDS.hackathon` after experience in `OBSERVED_IDS` and extend `CHAPTER_NUMBERS` to `"07"`. `MobileMenu` maps `HOMEPAGE_CHAPTER_SEQUENCE`, so it follows.
-- [ ] Build `SceneHackathon` as a **server component** (the drawing must be complete in server HTML, SH-03), rendered in `app/page.tsx` between `SceneExperience` and `ScenePresence` with `data={getHomepageHackathon()}`:
+- [x] Register the chapter: add `"scene-hackathon"` to `DestinationId` and `DESTINATIONS` (`fragment: "hackathon"`, label `"05 Hackathon"`, accessibleName `"Go to section 05 Hackathon"`); renumber Presence to `"06 Presence"` / "Go to section 06 Presence" and Contact to `"07 Contact"` / "Go to section 07 Contact"; insert it after `scene-experience` in `HOMEPAGE_CHAPTER_SEQUENCE`. Add `hackathon: "hackathon"` to `SECTION_IDS`. In `HomepageChapterNav.tsx` add `SECTION_IDS.hackathon` after experience in `OBSERVED_IDS` and extend `CHAPTER_NUMBERS` to `"07"`. `MobileMenu` maps `HOMEPAGE_CHAPTER_SEQUENCE`, so it follows.
+- [x] Build `SceneHackathon` as a **server component** (the drawing must be complete in server HTML, SH-03), rendered in `app/page.tsx` between `SceneExperience` and `ScenePresence` with `data={getHomepageHackathon()}`:
   - `HomepageSceneFrame` with `id={SECTION_IDS.hackathon}`, `sceneNumber="05"`, `heading="Hackathon"`, `ownsHeading`, and a visible `h2 id="hackathon-heading"` with the Appendix B heading, preceded by a mono "05 · Hackathon" eyebrow as Tech Stack shows "03 · TECH STACK". Intro line under it. Surface `foundation`; settle the field in the visual pass (at most one dominant field, docket R3).
   - **Ticks and axis:** inline SVGs drawn from `axisPoint` over `data.ticks`, in the dimension-line vocabulary of `components/geometry` (`STROKE`-style hairlines, `vector-effect: non-scaling-stroke`, `currentColor`), `aria-hidden="true"`. Two SVGs, one per orientation, toggled by a breakpoint class (`hidden md:block` / `md:hidden` or the `lg` pair, per OD-5). Server markup cannot know the viewport, so the orientation switch must be CSS. Each tick is a `<line data-build-tick>`; the axis is `<line data-build-axis pathLength="1">` (Task 5 animates it). Moment markers (`data-build-moment`) are longer ticks; the freeze marker uses `text-[color:var(--cs-signal)]`.
   - **Labels = the text equivalent (SH-06):** one HTML `<ol>` of the 8 moments, each `<li>` with `<time dateTime={at}>{time}</time>` and the label, positioned with a `--at` custom property set to `axisFraction(...)`: `left: calc(var(--at) * 100%)` in the horizontal layout, `top: calc(var(--at) * 100%)` in the vertical one, beside the axis at full width. Horizontal: alternate labels above and below the axis, give them a max width so same-side neighbours cannot overlap (the closest moments are 36 min apart, about 85px at 1300px), left-align the first and right-align the last so neither overflows. Vertical: give the axis a fixed height so the smallest gap (04:23 → 04:59, 36 of 548 minutes) is taller than one wrapped label block, i.e. height ≥ about 15.2 × label block height.
   - "101 commits" appears as visible text from `data.commitCount` (e.g. in the intro or an axis caption).
   - **Result block** at the axis end: the Appendix B lines from `data.result`, and a `HandoffLink` "See PlanTrace" to `data.result.projectHref` with the site's focus ring class. No photo.
   - No layout values that depend on JS: everything above is final in server HTML.
-- [ ] **OD-5:** run the check at 768. If horizontal labels fit without overlap or truncation, switch at `md`; otherwise switch at `lg`. Record which in this task.
-- [ ] Rerun all three checks: green. Expected: 7 rail entries with correct active state and focus on `#hackathon`; the new static assertions pass at all widths and both themes.
+- [x] **OD-5:** run the check at 768. If horizontal labels fit without overlap or truncation, switch at `md`; otherwise switch at `lg`. Record which in this task.
+- [x] Rerun all three checks: green. Expected: 7 rail entries with correct active state and focus on `#hackathon`; the new static assertions pass at all widths and both themes.
 
 ## Task 5 · Scroll-linked draw (GSAP)
 
+> **Done** (`cd498fd`). Red: "Drawing must start undrawn: {dash:0, hidden:0}". Green at 1440 and 375: dashoffset 1 → 0.50 → 0 → 1 on the way back, hidden ticks 101 → 65 → 0 → 101, chapter height constant, layout-shift sum 0. JS off: 101 ticks, none hidden, dashoffset 0.
+> - Two fixes found by the check: GSAP rounds px values, so the axis snapped 1px → 0px (`autoRound: false`); the label space was margin, so the trigger box was only the 40px band (now `md:py-36`, same layout).
+> - Both SVGs animate (the hidden one costs nothing); gate is `structuredReveal`.
+
 Outcome: with normal motion the axis and ticks draw in as the chapter scrolls and reverse when scrolling back; reduced motion and JS-off show the finished drawing. Covers AC-08, SH-03.
 
-- [ ] Red: extend `hackathon-check.cjs` with a motion pass at 1440 and 375 (no reduced-motion emulation): load `/`, wait for hydration, scroll so `#hackathon` top is at the viewport bottom, read the axis's `stroke-dashoffset` and the count of ticks with computed `opacity < 0.01`; scroll to the chapter's middle and read again; scroll to its end and read again; scroll back to the start and read again. Expect: dashoffset decreases toward 0 and hidden ticks fall to 0 as you go down, then rise again on the way back (scrubbed reversal is the `gsap-effects.ts` convention). Also assert no layout shift: the chapter's `getBoundingClientRect().height` is equal before and after the draw, and `PerformanceObserver` `layout-shift` entries inside the chapter total 0. Run: red (nothing animates).
-- [ ] Add `createBuildNightDraw({ containerEl })` to `lib/gsap-effects.ts`, following `createEvidenceDepth`: one timeline of duration 1 with a single `scrollTrigger` (`trigger` = the visible SVG's wrapper, `start: "top 85%"`, `end: "bottom 60%"`, `scrub`), no pin. Axis: `strokeDasharray: 1`, `strokeDashoffset` 1 → 0 over the whole timeline. Each tick and moment marker: opacity 0 → 1 placed at its own `axisFraction` on the timeline, so the draw replays the night at the commits' real pace. Only `stroke-dashoffset` and `opacity` change (no layout). `destroy()` kills the trigger and timeline and clears inline styles so the drawing returns to complete. Animate only the SVG that is displayed; re-create on breakpoint change or animate both (pick the simpler; both are 101 lines).
-- [ ] Add `components/motion/BuildNightDrawEffect.tsx`, modelled on `EvidenceDepthEffect.tsx` (dynamic `import("@/lib/gsap-effects")`, cleanup ref, render `null`), mounted inside `SceneHackathon`. Gate on `useCapability().structuredReveal`: false on the reduced-motion and webview tiers (`lib/capability-policy.ts:126-150`), so those keep the server drawing; true on mobile-touch, so phones draw too. Why not `parallaxEligible`: it is false on phones, and the spec asks for the draw under normal motion, not only on desktop. If the visual pass shows jank on a phone, switching the gate to `parallaxEligible` is the fallback; record it. GSAP owns these elements only: no Framer Motion, no `data-draw` attributes on them (AGENTS.md animation rule).
-- [ ] Rerun `hackathon-check.cjs` (static and motion passes): green, clean console.
-- [ ] JS-off check: open `/` with JavaScript disabled (`browser.newContext({ javaScriptEnabled: false })` in the check, or a manual pass) and confirm 101 ticks visible and the axis complete.
+- [x] Red: extend `hackathon-check.cjs` with a motion pass at 1440 and 375 (no reduced-motion emulation): load `/`, wait for hydration, scroll so `#hackathon` top is at the viewport bottom, read the axis's `stroke-dashoffset` and the count of ticks with computed `opacity < 0.01`; scroll to the chapter's middle and read again; scroll to its end and read again; scroll back to the start and read again. Expect: dashoffset decreases toward 0 and hidden ticks fall to 0 as you go down, then rise again on the way back (scrubbed reversal is the `gsap-effects.ts` convention). Also assert no layout shift: the chapter's `getBoundingClientRect().height` is equal before and after the draw, and `PerformanceObserver` `layout-shift` entries inside the chapter total 0. Run: red (nothing animates).
+- [x] Add `createBuildNightDraw({ containerEl })` to `lib/gsap-effects.ts`, following `createEvidenceDepth`: one timeline of duration 1 with a single `scrollTrigger` (`trigger` = the visible SVG's wrapper, `start: "top 85%"`, `end: "bottom 60%"`, `scrub`), no pin. Axis: `strokeDasharray: 1`, `strokeDashoffset` 1 → 0 over the whole timeline. Each tick and moment marker: opacity 0 → 1 placed at its own `axisFraction` on the timeline, so the draw replays the night at the commits' real pace. Only `stroke-dashoffset` and `opacity` change (no layout). `destroy()` kills the trigger and timeline and clears inline styles so the drawing returns to complete. Animate only the SVG that is displayed; re-create on breakpoint change or animate both (pick the simpler; both are 101 lines).
+- [x] Add `components/motion/BuildNightDrawEffect.tsx`, modelled on `EvidenceDepthEffect.tsx` (dynamic `import("@/lib/gsap-effects")`, cleanup ref, render `null`), mounted inside `SceneHackathon`. Gate on `useCapability().structuredReveal`: false on the reduced-motion and webview tiers (`lib/capability-policy.ts:126-150`), so those keep the server drawing; true on mobile-touch, so phones draw too. Why not `parallaxEligible`: it is false on phones, and the spec asks for the draw under normal motion, not only on desktop. If the visual pass shows jank on a phone, switching the gate to `parallaxEligible` is the fallback; record it. GSAP owns these elements only: no Framer Motion, no `data-draw` attributes on them (AGENTS.md animation rule).
+- [x] Rerun `hackathon-check.cjs` (static and motion passes): green, clean console.
+- [x] JS-off check: open `/` with JavaScript disabled (`browser.newContext({ javaScriptEnabled: false })` in the check, or a manual pass) and confirm 101 ticks visible and the axis complete.
 
 ## Task 6 · Hero award card (US-01)
 
+> **Done** (`5d10062`). Red: expected "Hackathon · Nov 2026", received "Projects". `liveProductsProof` had only that one caller (grep), now removed. Browser: AC-01 order, only the middle card a link with the agreed name and `href="/#hackathon"`, keyboard and click both land on `#hackathon` with focus, ring `rgb(225, 6, 0)` in light. Broken on purpose (link removed): red "Exactly the middle card must be a link".
+> - Ring uses `-outline-offset-2` (inset), not `outline-offset-2`, so the strip cannot clip it. Added a small down-arrow beside the attribution and a hover tint so the one linked card reads as a link.
+
 Outcome: the middle hero card reads Overall Champion and links to chapter 05. Covers AC-01 to AC-04.
 
-- [ ] Red: rewrite the hero test in `homepage-projections.test.ts` to the AC-01 literals (not loosened): `[["Client-reported, Le Doux", "75%", "faster order processing"], ["Hackathon · Nov 2026", "Overall Champion", "Davao Student Startup Summit 4"], ["Building since", "2023", "from coursework to client work"]]`, and assert the middle item's `link` is `{ destination: "scene-hackathon", accessibleName: "Overall Champion, Davao Student Startup Summit 4 hackathon. Go to section 05 Hackathon" }` and the other two have none. Run `pnpm test lib/content/homepage-projections.test.ts`; expected red on the old "Projects" row.
-- [ ] Add optional `link?: { destination: DestinationId; accessibleName: string }` to `ProofFigure` in `lib/content/types.ts`. In `homepage-projections.ts` replace `liveProductsProof()` with a hackathon proof built from `HACKATHON` (attribution/label strings per Appendix B, `source: { source: "lib/hackathon.ts", recordId: "HACKATHON" }`). Delete `liveProductsProof`: `getHomepageIdentity` is its only caller (grep `liveProductsProof` across the repo before deleting; expect only the definition and that call).
-- [ ] In `HeroProofCards.tsx`, render an item with `link` as `motion.a` (same `staggerItem` variants and classes) with `href={getDestinationHref(DESTINATIONS[link.destination])}`, `aria-label={link.accessibleName}`, `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--cs-focus-ring)]`, and an `onClick` that, for an unmodified primary click, prevents default and calls `useAnchorConsumer().navigateToSection(link.destination)`, exactly as `HomepageChapterNav.tsx:52-56`. Before hydration the plain `href="#hackathon"` gives the native jump (edge case in US-01). Items without `link` stay `motion.div`. Card order and stacking at 375px are unchanged.
-- [ ] Rerun the unit test: green.
-- [ ] Extend `hackathon-check.cjs`: at 1440 and 375, the hero's proof cards read the AC-01 order; exactly one is a link, named per the literal above; Tab to it and press Enter → URL ends `#hackathon`, `document.activeElement.id === "hackathon"`, and `#hackathon` is in view; repeat with a click; its focus outline computes to the `--cs-focus-ring` color. Run: green.
+- [x] Red: rewrite the hero test in `homepage-projections.test.ts` to the AC-01 literals (not loosened): `[["Client-reported, Le Doux", "75%", "faster order processing"], ["Hackathon · Nov 2026", "Overall Champion", "Davao Student Startup Summit 4"], ["Building since", "2023", "from coursework to client work"]]`, and assert the middle item's `link` is `{ destination: "scene-hackathon", accessibleName: "Overall Champion, Davao Student Startup Summit 4 hackathon. Go to section 05 Hackathon" }` and the other two have none. Run `pnpm test lib/content/homepage-projections.test.ts`; expected red on the old "Projects" row.
+- [x] Add optional `link?: { destination: DestinationId; accessibleName: string }` to `ProofFigure` in `lib/content/types.ts`. In `homepage-projections.ts` replace `liveProductsProof()` with a hackathon proof built from `HACKATHON` (attribution/label strings per Appendix B, `source: { source: "lib/hackathon.ts", recordId: "HACKATHON" }`). Delete `liveProductsProof`: `getHomepageIdentity` is its only caller (grep `liveProductsProof` across the repo before deleting; expect only the definition and that call).
+- [x] In `HeroProofCards.tsx`, render an item with `link` as `motion.a` (same `staggerItem` variants and classes) with `href={getDestinationHref(DESTINATIONS[link.destination])}`, `aria-label={link.accessibleName}`, `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--cs-focus-ring)]`, and an `onClick` that, for an unmodified primary click, prevents default and calls `useAnchorConsumer().navigateToSection(link.destination)`, exactly as `HomepageChapterNav.tsx:52-56`. Before hydration the plain `href="#hackathon"` gives the native jump (edge case in US-01). Items without `link` stay `motion.div`. Card order and stacking at 375px are unchanged.
+- [x] Rerun the unit test: green.
+- [x] Extend `hackathon-check.cjs`: at 1440 and 375, the hero's proof cards read the AC-01 order; exactly one is a link, named per the literal above; Tab to it and press Enter → URL ends `#hackathon`, `document.activeElement.id === "hackathon"`, and `#hackathon` is in view; repeat with a click; its focus outline computes to the `--cs-focus-ring` color. Run: green.
 
 ## Task 7 · Person JSON-LD award and About sentence (US-04 part)
 
+> **Done** (`a075809`). Red: "Person JSON-LD award: undefined". Green; `pnpm build` exit 0.
+> - **Deviation:** from `/about` the link lands on `/#hackathon` in view, but focus stays on `body`. Existing chapters behave the same (`/about` → `/#contact` measured: focus on BODY), so "as for existing chapters" means no focus transfer today. The check asserts hash and in-view only. **For Hans:** cross-route focus transfer would change the shared anchor handling for every chapter.
+
 Outcome: the award reaches structured data and About in the SH-01 wording. Covers AC-16, AC-19.
 
-- [ ] Red: extend `hackathon-check.cjs`: on `/`, parse every `script[type="application/ld+json"]`, find `@type: "Person"`, expect `award === "Overall Champion, Davao Student Startup Summit 4: Hackathon Edition (November 2026)"`. On `/about`, the first section (`section[aria-labelledby="about-focus"]`) contains the Appendix B sentence and a link with `href="/#hackathon"`. Click that link: the URL becomes `/#hackathon`, `#hackathon` is in view and `document.activeElement.id === "hackathon"` (edge case: arriving from another route). Run: red.
-- [ ] `app/layout.tsx`: add `award: HACKATHON_AWARD` to `personLd`. (Critical path: root layout. Change only that line plus the import.)
-- [ ] `app/about/page.tsx`: after the National Programming Challenge sentence in the `about-focus` section, add the Appendix B sentence, with the award words linked by `HandoffLink` to `/#hackathon` using `evidenceLinkClass`. Build the event name and descriptor from `HACKATHON`, not retyped.
-- [ ] Rerun: green. Then `pnpm build` exits 0 (root layout changed).
+- [x] Red: extend `hackathon-check.cjs`: on `/`, parse every `script[type="application/ld+json"]`, find `@type: "Person"`, expect `award === "Overall Champion, Davao Student Startup Summit 4: Hackathon Edition (November 2026)"`. On `/about`, the first section (`section[aria-labelledby="about-focus"]`) contains the Appendix B sentence and a link with `href="/#hackathon"`. Click that link: the URL becomes `/#hackathon`, `#hackathon` is in view and `document.activeElement.id === "hackathon"` (edge case: arriving from another route). Run: red.
+- [x] `app/layout.tsx`: add `award: HACKATHON_AWARD` to `personLd`. (Critical path: root layout. Change only that line plus the import.)
+- [x] `app/about/page.tsx`: after the National Programming Challenge sentence in the `about-focus` section, add the Appendix B sentence, with the award words linked by `HandoffLink` to `/#hackathon` using `evidenceLinkClass`. Build the event name and descriptor from `HACKATHON`, not retyped.
+- [x] Rerun: green. Then `pnpm build` exits 0 (root layout changed).
 
 ## Task 8 · PlanTrace project record (US-03) · blocked on B-1, and OD-7 for the certificate image
+
+> **Blocked 2026-12-19 on B-1** (still no `app/assets/projects/plantrace/`) and OD-7 (certificate caption). Nothing built: `heroImage` is required, and the `award` field alone would have no user. Until this lands, the chapter's "See PlanTrace" link 404s, so the branch must not merge first.
+> Drafted from the README and PRD §1 (read 2026-12-19), for Hans to read with OD-1. No measured figures; the PRD has targets only. The README calls the event "DS3"; the record must not.
+> - `problem`: "A city's plans (CLUP, CDP, LDIP, AIP, LDRRMP, LCCAP) should connect, but offices often write them separately. The same project shows up twice with different costs, investment-plan projects have no parent in the development plan, and projects clash with each other or with land use and hazard zones. Planners find these by hand, including the Conflict-Compatibility-Complementarity (CCC) test, which compares projects pair by pair."
+> - `overview`: "PlanTrace is a plan consistency checker for city LGUs. A planner uploads the city's plans, AI extracts every program, project and activity (PPA) into one table, and the planner confirms it. Four checks then run: duplicates, orphans, CCC pairs and zone conflicts. Each finding shows its reason and source page, and a person confirms or rejects it. Built overnight for City Planning and Development Office staff in Davao Region, on a synthetic demo city. Commits under Aaron's GitHub account came from his laptop, which I used as a second machine to work in parallel."
 
 Outcome: `/projects/plantrace` renders like the other records and the catalogue counts seven. Covers AC-12 to AC-15, AC-17, AC-20, and the result block's link target.
 
@@ -191,9 +218,14 @@ Outcome: `/projects/plantrace` renders like the other records and the catalogue 
 
 ## Task 9 · Integration and done
 
-- [ ] `pnpm test && pnpm lint && pnpm build`: all exit 0. Paste the output in the report.
+> **Partial 2026-12-19.** `pnpm test && pnpm lint && pnpm build` exit 0 (8 files, 24 tests; lint 0 errors, 26 pre-existing warnings; 43/43 pages). Two earlier build attempts failed with `sharp` out of memory on OG images while the dev server and browser ran; it passes with the browser closed.
+> - Browser checks: `hackathon-check` (all passes as far as Task 7), `kind-check`, `pipeline-check` green, clean console. `homepage-restructure-check` and `confirmed-defects-check`: see Task 4. `navigation-touch-check` fails on "03 · TECH STACK", text removed in `e7366f4` (pre-existing, unrelated).
+> - Visual pass (scripted wheel scroll 04 → 06 and back, 1440 and 375, both themes): rAF p50 6.9 ms, p95 7.1 ms, 2–5 frames over 50 ms per run, coinciding with screenshot capture; clean console. `validateScrollDensity()` not run: it is not exposed to the page console. *Inferred* from the code: the draw adds one ScrollTrigger.
+> - Open: Task 8, Rich Results (manual), docket log line (nothing has shipped yet).
+
+- [x] `pnpm test && pnpm lint && pnpm build`: all exit 0. Paste the output in the report.
 - [ ] Browser checks, against `pnpm dev`, all green with a clean console: `hackathon-check.cjs`, `homepage-restructure-check.cjs`, `confirmed-defects-check.cjs`, `navigation-touch-check.cjs`, `kind-check.cjs`, `pipeline-check.cjs`.
-- [ ] Spec "red first" evidence: for each new test, note the observed red reason. Break on purpose once each to confirm the check bites: change one snapshot time (projection test red), swap `x`/`y` in `axisPoint` (geometry test red), remove the card `link` (hero check red), drop one tick (`hackathon-check` 101 assertion red). Revert each.
+- [x] Spec "red first" evidence: for each new test, note the observed red reason. Break on purpose once each to confirm the check bites: change one snapshot time (projection test red), swap `x`/`y` in `axisPoint` (geometry test red), remove the card `link` (hero check red), drop one tick (`hackathon-check` 101 assertion red). Revert each.
 - [ ] Visual pass (critical path: scroll and animation) at 1440 and 375, both themes: scroll chapters 04 → 06 and back; smooth, no jank, no layout shift; the chapter reads as one expressive field between two reading scenes. In the console, `validateScrollDensity()` from `lib/performance-checks.ts` stays `ok` while chapter 05 is in view.
 - [ ] Manual Rich Results test on `/` and `/projects/plantrace` (AC-18). Record the result; it cannot be automated.
 - [ ] Add a dated line to the docket's log: what shipped, OD-5's breakpoint, and anything deferred (team photo, certificate photo if OD-7 is open).
