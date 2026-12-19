@@ -1,6 +1,6 @@
 # Hackathon win: hero proof, evidence-drawing chapter, PlanTrace record
 
-2026-12-19 · **Status: Draft** (blocked on OD-1 copy approval and B-1 images) · Docket: `docs/dockets/portfolio-refresh-docket.md`, amendment 2026-12-19
+2026-12-19 · **Status: Approved** (copy and images supplied 2026-12-19; certificate image left out, OD-7) · Docket: `docs/dockets/portfolio-refresh-docket.md`, amendment 2026-12-19
 
 ## Purpose and scope
 

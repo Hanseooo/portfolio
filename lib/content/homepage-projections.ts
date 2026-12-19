@@ -6,6 +6,7 @@
  * They do NOT create new factual claims.
  */
 
+import teamGroup from "@/app/assets/projects/plantrace/team-group.webp";
 import type { StaticImageData } from "next/image";
 import hansPortrait from "@/app/assets/myImages/hans.webp";
 import hansPortraitDark from "@/app/assets/myImages/hans2.webp";
@@ -281,6 +282,7 @@ export interface HomepageHackathonProjection {
   commitCount: number;
   moments: BuildNightMoment[];
   result: {
+    photo: { image: StaticImageData; alt: string };
     value: string;
     event: string;
     dates: string;
@@ -319,6 +321,7 @@ export function getHomepageHackathon(): HomepageHackathonProjection {
       { at: CODE_FREEZE.at, time: CODE_FREEZE.at.slice(11, 16), label: CODE_FREEZE.label, freeze: true as const },
     ],
     result: {
+      photo: { image: teamGroup, alt: "Four people standing together, one holding the Overall Champion certificate" },
       value: HACKATHON.result,
       event: HACKATHON.event,
       dates: HACKATHON.dates,

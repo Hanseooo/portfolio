@@ -168,7 +168,13 @@ async (page) => {
           assert(result.text.includes(fact), `Result block must say "${fact}" (${at})`);
         }
         assert(result.link, `Result block must link to /projects/plantrace (${at})`);
-        assert(result.images === 0, `Result block must hold no photo until consent (${at})`);
+        assert(result.images === 1, `Result block must hold the team photo, has ${result.images} images (${at})`);
+        const photo = page.locator("[data-build-result] img");
+        await photo.scrollIntoViewIfNeeded();
+        await photo.evaluate((img) => img.complete || new Promise((done) => img.addEventListener("load", done, { once: true })));
+        const shot = await photo.evaluate((img) => ({ alt: img.alt, loaded: img.naturalWidth > 0, ratio: img.clientWidth / img.clientHeight }));
+        assert(shot.loaded && shot.alt === "Four people standing together, one holding the Overall Champion certificate", `Team photo: ${JSON.stringify(shot)} (${at})`);
+        assert(Math.abs(shot.ratio - 1.5) < 0.02, `Team photo must keep its 3:2 shape: ${shot.ratio} (${at})`);
         if (theme === "light" && (width === 1440 || width === 375)) {
           await page.locator("#hackathon").screenshot({ path: `.playwright-cli/hackathon-${theme}-${width}.png` });
         }

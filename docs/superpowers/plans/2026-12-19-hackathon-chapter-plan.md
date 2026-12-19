@@ -217,6 +217,13 @@ Outcome: `/projects/plantrace` renders like the other records and the catalogue 
 - [x] Insert the record in `lib/projects.ts` right after `clarift` (OD-6) with the spec's US-03 values: `slug: "plantrace"`, `title: "PlanTrace"`, `subtitle: "A plan consistency checker for city LGUs"`, `kind: "Hackathon"`, `year: "2026"`, `role: "Sole developer"`, `problem` and `overview` written from the US-03 bullets (overview opens "PlanTrace is a plan consistency checker for city LGUs" and ends with the Aaron sentence; read the PlanTrace README and PRD via `gh` to check every claim; no measured figures, the PRD has targets only), `technicalDecisions: []`, `features` (the five in US-03), `stack: ["Next.js", "FastAPI", "PostgreSQL (Supabase)", "LangChain"]`, `integrations: ["Gemini", "OpenRouter"]`, `pipeline: { steps: [Upload, Extract, Confirm, Check, Review, Export].map(label => ({ label })) }`, `github: "https://github.com/Hanseooo/PlanTrace"`, `live: "https://plan-trace-gov.vercel.app"`, `award: { text: HACKATHON_AWARD wording, href: "/#hackathon" }`, `updated: "<merge date>"`, images per B-1. The certificate photo goes in only after OD-7. List the drafted `problem`/`overview` text in the handoff for Hans to read with OD-1.
 - [x] Rerun the full `hackathon-check.cjs`: green, clean console. Then `kind-check.cjs` and `pipeline-check.cjs`: still green.
 
+## Decisions 2026-12-19 (Hans, after Task 8)
+
+- **OD-1:** copy approved, including the PlanTrace `problem`/`overview`.
+- **OD-4:** consent given. `team-group.webp` is in the chapter's result block; `hackathon-check.cjs` now asserts it (red with no image first), replacing the no-photo assertion. The other two team photos stay in `private-photos/`.
+- **OD-5:** keep `md`.
+- **OD-7:** certificate image left out (Hans believes its body text is a printing error). No caption support added.
+
 ## Task 9 · Integration and done
 
 > **Partial 2026-12-19.** `pnpm test && pnpm lint && pnpm build` exit 0 (8 files, 24 tests; lint 0 errors, 26 pre-existing warnings; 43/43 pages). Two earlier build attempts failed with `sharp` out of memory on OG images while the dev server and browser ran; it passes with the browser closed.

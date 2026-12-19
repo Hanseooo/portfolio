@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { HomepageSceneFrame } from "@/components/frames";
 import HandoffLink from "@/components/shell/HandoffLink";
@@ -145,6 +146,12 @@ export default function SceneHackathon({ data }: SceneHackathonProps) {
           data-build-result=""
           className="col-span-4 md:col-span-8 lg:col-span-12 ml-5 mt-0 border-l border-[color:var(--cs-structural-line-strong)] pl-8 pt-10 md:mt-0 md:ml-auto md:mr-[9%] md:w-[min(28rem,100%)] md:border-l-0 md:border-r md:pl-0 md:pr-8 md:pt-0 md:text-right"
         >
+          <Image
+            src={result.photo.image}
+            alt={result.photo.alt}
+            sizes="(min-width: 768px) 28rem, 90vw"
+            className="mb-6 h-auto w-full border border-[color:var(--cs-structural-line)]"
+          />
           <h3 className="font-[family-name:var(--font-display)] text-3xl font-black uppercase leading-tight tracking-tight text-[color:var(--cs-text-primary)]">
             {result.value}
           </h3>
