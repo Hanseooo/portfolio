@@ -60,13 +60,14 @@ function BuildNightAxis({ data, orientation, className }: { data: HomepageHackat
       />
       <g className="text-[color:var(--cs-text-secondary)]">
         {data.ticks.map((at, index) => (
-          <line key={`${at}-${index}`} data-build-tick="" {...cross(at, 7)} {...STROKE} />
+          <line key={`${at}-${index}`} data-build-tick="" data-at={axisFraction(at, data.start, data.end)} {...cross(at, 7)} {...STROKE} />
         ))}
       </g>
       {data.moments.map((moment) => (
         <line
           key={moment.at}
           data-build-moment=""
+          data-at={axisFraction(moment.at, data.start, data.end)}
           data-build-freeze={moment.freeze ? "" : undefined}
           {...cross(moment.at, moment.freeze ? mid : 13)}
           {...STROKE}
@@ -118,6 +119,7 @@ export default function SceneHackathon({ data }: SceneHackathonProps) {
               {data.moments.map((moment, index) => (
                 <li
                   key={moment.at}
+                  data-at={axisFraction(moment.at, data.start, data.end)}
                   style={{ "--at": axisFraction(moment.at, data.start, data.end) } as CSSProperties}
                   className={`absolute left-0 right-0 top-[calc(var(--at)*100%)] -translate-y-2 md:right-auto md:left-[calc(var(--at)*100%)] md:w-[13%] md:translate-y-0 ${
                     index % 2 === 0 ? "md:top-auto md:bottom-[calc(100%+1rem)]" : "md:top-[calc(100%+1rem)]"

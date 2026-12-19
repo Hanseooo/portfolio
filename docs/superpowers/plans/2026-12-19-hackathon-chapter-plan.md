@@ -229,6 +229,7 @@ Outcome: `/projects/plantrace` renders like the other records and the catalogue 
 - Copy: the intro says "built by me as sole developer for team On the Spot" instead of "built solo"; the team line gives roles (Catherine: pitch and slides; Aaron: demo video); the result adds the field, "of 7 entries (6 teams, 1 solo)"; PlanTrace's role is "Sole developer, team of 3"; StoryBuddy's role is "Solo developer, with 3 researchers" (three researchers plus Hans); the hero intro opens "IT student at Holy Cross of Davao College, graduating 2027." `HACKATHON.members` now holds `{ name, role }`. `hackathon-check.cjs` asserts the new copy (red on the old copy first).
 - No adoption claim for PlanTrace: nobody at a CPDO or LGU has used it since the event.
 - Fixed after the audit: the axis stopped drawing at 1000px on wide screens (pathLength with non-scaling-stroke; the check now reads the line's visible end from pixels, red first), and Previous/Next showed two arrows and now names the neighbouring record (`plantrace-check.cjs`, red first).
+- Draw: moment labels appear as the line reaches them, and from md a jump to the chapter (hero card, nav) plays the rest of the night once, handing back to the scrub past either end of the range. Marks carry `data-at`, replacing the hard-coded 1000 in the effect; one timeline per layout via `gsap.matchMedia`. `hackathon-check.cjs` asserts both (red first).
 
 ## Task 9 · Integration and done
 

@@ -201,6 +201,7 @@ async (page) => {
         return {
           dash: parseFloat(getComputedStyle(svg.querySelector("[data-build-axis]")).strokeDashoffset) || 0,
           hidden: ticks.filter((t) => Number(getComputedStyle(t).opacity) < 0.01).length,
+          labels: [...document.querySelectorAll("#hackathon ol > li")].map((li) => Number(getComputedStyle(li).opacity) > 0.99),
           height: document.getElementById("hackathon").getBoundingClientRect().height,
         };
       });
@@ -267,6 +268,12 @@ async (page) => {
       assert(line.end >= line.length - 2, `Axis line must reach its end when drawn: ${JSON.stringify(line)} (${at})`);
       await scrollTo(s0);
       const back = await drawState();
+      // Labels appear as the line reaches them, so the freeze is not shown early.
+      const shown = (s) => s.labels.filter(Boolean).length;
+      assert(shown(before) === 0, `No moment label before the line reaches it: ${JSON.stringify(before.labels)} (${at})`);
+      assert(shown(mid) > 0 && shown(mid) < 8 && !mid.labels[7], `Mid-draw shows only the labels already reached: ${JSON.stringify(mid.labels)} (${at})`);
+      assert(mid.labels.indexOf(false) === shown(mid), `Labels must appear in time order: ${JSON.stringify(mid.labels)} (${at})`);
+      assert(shown(after) === 8 && shown(back) === 0, `All labels when drawn, none after scrolling back: ${shown(after)}, ${shown(back)} (${at})`);
       assert(before.dash > 0.95 && before.hidden > 95, `Drawing must start undrawn: ${JSON.stringify(before)} (${at})`);
       assert(mid.dash < before.dash && mid.dash > 0.02 && mid.hidden < before.hidden && mid.hidden > 0, `Drawing must be part drawn mid-chapter: ${JSON.stringify(mid)} (${at})`);
       assert(after.dash < 0.01 && after.hidden === 0, `Drawing must be complete at the end: ${JSON.stringify(after)} (${at})`);
@@ -336,6 +343,12 @@ async (page) => {
         await page.waitForTimeout(1600);
         const state = await inHackathon();
         assert(state.hash === "#hackathon" && state.focused === "hackathon" && state.inView, `Card must land on #hackathon with focus: ${JSON.stringify(state)} (${at})`);
+        // From md the whole drawing is in view on arrival, so it must be finished there.
+        if (width >= 768) {
+          await page.waitForTimeout(1500);
+          const drawn = await drawState();
+          assert(drawn.dash < 0.01 && drawn.hidden === 0, `Arriving from the card must show the finished drawing: ${JSON.stringify(drawn)} (${at})`);
+        }
       }
     }
     // Focus ring: Tab to the card and read its outline.

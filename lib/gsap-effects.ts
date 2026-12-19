@@ -127,37 +127,87 @@ export interface BuildNightDrawTargets {
 }
 
 /**
- * Chapter 05 build night: the axis draws along, and each commit tick appears at
- * its own place on the timeline, so the draw replays the night at its real pace.
- * Scrubbed, so it reverses on the way back. Only stroke-dashoffset and opacity
- * change, never layout.
+ * Chapter 05 build night: the axis draws along, and each commit tick and moment
+ * label appears where its `data-at` (fraction of the night) puts it on the
+ * timeline, so the draw replays the night at its real pace. Scrubbed, so it
+ * reverses on the way back. Only stroke-dashoffset, opacity and a few px of y
+ * change, never layout. One timeline per layout: only the displayed axis animates.
+ *
+ * From md the drawing is a single line, so a jump to the chapter (hero card, nav)
+ * lands with it in view but only partly scrubbed. On that arrival the rest of the
+ * night plays once; scrubbing takes over again when the visitor scrolls past
+ * either end of the range, where the drawing is already finished or undrawn.
  */
 export function createBuildNightDraw({ containerEl }: BuildNightDrawTargets): GSAPEffectCleanup {
-  const axes = containerEl.querySelectorAll<SVGElement>("[data-build-axis]");
-  const marks = [...containerEl.querySelectorAll<SVGLineElement>("[data-build-tick], [data-build-moment]")];
+  const labels = [...containerEl.querySelectorAll<HTMLElement>("ol > li[data-at]")];
+  const mm = gsap.matchMedia();
+  const at = (el: Element) => Number((el as HTMLElement | SVGElement).dataset.at) * 0.99;
 
-  const tl = gsap.timeline({
-    scrollTrigger: {
-      trigger: containerEl,
-      start: "top 85%",
-      end: "bottom 60%",
-      scrub: 1,
-    },
-  });
-  tl.fromTo(axes, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1, ease: "none", autoRound: false }, 0);
-  for (const mark of marks) {
-    const vertical = mark.closest("svg")?.dataset.buildNight === "vertical";
-    const along = Number(mark.getAttribute(vertical ? "y1" : "x1")) / 1000;
-    tl.fromTo(mark, { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none" }, along * 0.99);
-  }
+  const range = { trigger: containerEl, start: "top 85%", end: "bottom 60%" };
 
-  return {
-    destroy: () => {
-      tl.scrollTrigger?.kill();
-      tl.kill();
-      gsap.set([...axes, ...marks], { clearProps: "strokeDasharray,strokeDashoffset,opacity" });
-    },
+  const build = (orientation: "horizontal" | "vertical") => () => {
+    const svg = containerEl.querySelector<SVGElement>(`svg[data-build-night="${orientation}"]`);
+    if (!svg) return;
+    const tl = gsap.timeline({ scrollTrigger: { ...range, scrub: 1 } });
+    tl.fromTo(svg.querySelector("[data-build-axis]"), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1, ease: "none", autoRound: false }, 0);
+    for (const mark of svg.querySelectorAll("[data-build-tick], [data-build-moment]")) {
+      tl.fromTo(mark, { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none" }, at(mark));
+    }
+    for (const label of labels) {
+      tl.fromTo(label, { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: 0.03, ease: "none" }, Math.min(at(label), 0.97));
+    }
+    if (orientation === "horizontal") return finishOnArrival(tl);
   };
+
+  const finishOnArrival = (tl: gsap.core.Timeline) => {
+    const scrub = tl.scrollTrigger;
+    const section = containerEl.closest<HTMLElement>("section");
+    if (!scrub || !section) return;
+    let armed = false;
+    let fallback = 0;
+    // Made after the matchMedia handler ran, so its revert does not see them.
+    let finish: gsap.core.Tween | undefined;
+    let resume: ScrollTrigger | undefined;
+    const disarm = () => {
+      armed = false;
+      clearTimeout(fallback);
+      ScrollTrigger.removeEventListener("scrollEnd", play);
+    };
+    const play = () => {
+      // A scrollEnd from before the smooth scroll began reports progress 0: wait on.
+      if (!armed || scrub.progress <= 0) return;
+      disarm();
+      if (scrub.progress >= 1) return;
+      scrub.disable(false);
+      finish = gsap.to(tl, { progress: 1, duration: 1.4 * (1 - tl.progress()), ease: "power1.inOut" });
+      const handBack = () => {
+        resume?.kill();
+        scrub.enable();
+      };
+      resume = ScrollTrigger.create({ ...range, onLeave: handBack, onLeaveBack: handBack });
+    };
+    const onFocus = (event: FocusEvent) => {
+      if (event.target !== section) return;
+      armed = true;
+      // The smooth scroll that precedes the focus is usually still running.
+      ScrollTrigger.addEventListener("scrollEnd", play);
+      fallback = window.setTimeout(disarm, 2000);
+    };
+    section.addEventListener("focus", onFocus);
+    return () => {
+      section.removeEventListener("focus", onFocus);
+      ScrollTrigger.removeEventListener("scrollEnd", play);
+      clearTimeout(fallback);
+      finish?.kill();
+      resume?.kill();
+    };
+  };
+
+  // Matches the md breakpoint where the axis turns horizontal.
+  mm.add("(min-width: 768px)", build("horizontal"));
+  mm.add("(max-width: 767.98px)", build("vertical"));
+
+  return { destroy: () => mm.revert() };
 }
 
 /**
