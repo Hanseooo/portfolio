@@ -3,7 +3,7 @@ async page => {
   // Experience and certificate records must reveal at the same point:
   // once a record's top edge is 80% down the viewport, whatever its height.
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
-  const base = "http://localhost:3100";
+  const base = "http://localhost:3000";
   const recordSelector = '[data-motion-target="career-record"],[data-motion-target="register-record"],[data-motion-target="catalogue-record"]';
   for (const viewport of [{ width: 1440, height: 700 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);

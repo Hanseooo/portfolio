@@ -2,7 +2,7 @@
 // on the homepage About section and /about. Run: playwright-cli run-code "$(cat file)"
 async (page) => {
   const assert = (ok, msg) => { if (!ok) throw new Error(msg); };
-  const base = "http://localhost:3100";
+  const base = "http://localhost:3000";
   // The image a viewer sees: topmost element at the portrait's center.
   const shown = (scope) => page.evaluate((sel) => {
     const box = document.querySelector(sel).querySelector("img").getBoundingClientRect();

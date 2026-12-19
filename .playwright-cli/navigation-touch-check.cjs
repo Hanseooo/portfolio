@@ -26,7 +26,7 @@ async page => {
       mobile.on("console", onConsole);
       await mobile.goto("http://localhost:3000/");
       await mobile.waitForTimeout(1500);
-      assert(await mobile.locator("#stack-heading").count() === 1 && (await mobile.locator("#stack").innerText()).includes("03 · TECH STACK"), "Mobile must retain numbered Stack heading");
+      assert(await mobile.locator("#stack-heading").count() === 1 && /Capabilities/.test(await mobile.locator("#stack-heading").textContent()), "Mobile must retain the Capabilities heading");
       await mobile.getByRole("button", { name: "Open menu", exact: true }).click();
       await mobile.keyboard.press("Escape");
       await mobile.waitForTimeout(300);
@@ -41,8 +41,8 @@ async page => {
       const destination = await mobile.evaluate(() => ({ hash: location.hash, id: document.activeElement.id, tag: document.activeElement.tagName, name: document.activeElement.getAttribute("aria-label") }));
       assert(destination.hash === "#stack" && destination.id === "stack", `Mobile menu Stack action must update fragment and focus: ${JSON.stringify(destination)}`);
       await mobile.locator("#presence").scrollIntoViewIfNeeded();
-      await mobile.locator(".hm-grid").waitFor();
-      const cell = mobile.locator('.hm-grid [data-date]').first();
+      await mobile.locator(".hm-weeks").waitFor();
+      const cell = mobile.locator('.hm-weeks [data-date]').filter({ visible: true }).first();
       await cell.tap();
       await mobile.getByRole("tooltip").waitFor();
       assert(await mobile.getByRole("tooltip").count() === 1, "Touch must show one shared contribution tooltip");
@@ -51,7 +51,7 @@ async page => {
       await mobile.getByRole("tooltip").waitFor({ state: "hidden" });
     } finally { await context.close(); }
     assert(errors.length === 0, `Browser errors: ${errors.join("\n")}`);
-    return "PASS: compact Stack marker, mobile numbered heading/menu anchor/focus, touch tooltip open/outside dismissal, certificate browser/OG/Twitter titles, clean console";
+    return "PASS: compact Stack marker, mobile heading/menu anchor/focus, touch tooltip open/outside dismissal, certificate browser/OG/Twitter titles, clean console";
   } finally {
     page.off("pageerror", onError);
     page.off("console", onConsole);

@@ -18,7 +18,7 @@ async page => {
   const report = {};
   for (const w of [1440, 768, 375]) {
     await page.setViewportSize({ width: w, height: 900 });
-    await page.goto("http://localhost:" + (globalThis.PORT || 3200) + "/");
+    await page.goto("http://localhost:3000/");
     await page.waitForTimeout(2500);
     const s = await state(); check(s, `load ${w}`); report[w] = s;
   }

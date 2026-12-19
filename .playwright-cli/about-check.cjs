@@ -6,7 +6,7 @@ async page => {
   page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("http://localhost:3123/");
+  await page.goto("http://localhost:3000/");
   await page.getByRole("link", { name: "More about me", exact: true }).waitFor();
   await page.getByRole("link", { name: "More about me", exact: true }).click();
   await page.waitForURL("**/about");
@@ -53,7 +53,7 @@ async page => {
   await menu.waitFor({ state: "hidden" });
   assert(await page.getByRole("button", { name: "Open menu", exact: true }).evaluate(el => el === document.activeElement), "Escape must restore focus");
   await page.getByRole("navigation", { name: "Parent route", exact: true }).getByRole("link").click();
-  await page.waitForURL("http://localhost:3123/");
+  await page.waitForURL("http://localhost:3000/");
   const story = page.getByRole("link", { name: "Read the full story", exact: true });
   await story.scrollIntoViewIfNeeded();
   await story.focus();

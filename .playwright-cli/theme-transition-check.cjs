@@ -14,7 +14,7 @@ async page => {
   // Motion allowed: a circle grows from the toggle's centre.
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("http://localhost:3123/");
+  await page.goto("http://localhost:3000/");
   await page.evaluate(() => localStorage.removeItem("theme"));
   await page.reload();
   await toggle.waitFor();

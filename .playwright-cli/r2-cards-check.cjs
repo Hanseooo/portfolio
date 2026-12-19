@@ -8,7 +8,7 @@ async (page) => {
     let release;
     const gate = new Promise((r) => (release = r));
     await page.route("**/api/activity/**", async (route) => { await gate; await route.continue(); });
-    await page.goto("http://localhost:3123/", { waitUntil: "domcontentloaded" });
+    await page.goto("http://localhost:3000/", { waitUntil: "domcontentloaded" });
     await page.locator("#provider-github-calendar").scrollIntoViewIfNeeded();
     for (const id of ids) await page.waitForSelector(`#provider-${id} [aria-busy=true]`);
     const box = (id) => page.$eval(`#provider-${id} > *`, (el) => Math.round(el.getBoundingClientRect().height));
