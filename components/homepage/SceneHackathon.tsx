@@ -51,7 +51,11 @@ function BuildNightAxis({ data, orientation, className }: { data: HomepageHackat
         data-build-axis=""
         pathLength={1}
         {...(horizontal ? { x1: 0, x2: LENGTH, y1: mid, y2: mid } : { x1: mid, x2: mid, y1: 0, y2: LENGTH })}
-        {...STROKE}
+        // No non-scaling-stroke here: with pathLength, Chromium would apply the dash in
+        // screen pixels and stop the drawn line short of a wider axis. The cross-axis
+        // scale is 1 (BAND units in a BAND px box), so the stroke stays 1px anyway.
+        stroke="currentColor"
+        strokeWidth={1}
         className="text-[color:var(--cs-structural-line-strong)]"
       />
       <g className="text-[color:var(--cs-text-secondary)]">

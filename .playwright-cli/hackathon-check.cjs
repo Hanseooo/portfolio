@@ -202,6 +202,42 @@ async (page) => {
           height: document.getElementById("hackathon").getBoundingClientRect().height,
         };
       });
+    // Where the axis line visibly ends, read from screen pixels: the computed dash
+    // offset alone passed while Chromium rendered the line short of the last ticks.
+    const axisEnd = async () => {
+      const geo = await page.evaluate(() => {
+        const svg = [...document.querySelectorAll("#hackathon svg[data-build-night]")].find((el) => el.getClientRects().length > 0);
+        for (const el of [...document.querySelectorAll("body *")]) {
+          const covers = getComputedStyle(el).position === "fixed" || el.matches("#hackathon ol, [data-build-tick], [data-build-moment]");
+          if (covers) { el.dataset.probeHide = el.style.visibility; el.style.visibility = "hidden"; }
+        }
+        // Only the on-screen part: a full-page capture resizes the viewport, which
+        // refreshes ScrollTrigger and disturbs the scrub this check is measuring.
+        const r = svg.getBoundingClientRect();
+        const top = Math.max(0, r.top);
+        return { x: r.x, y: top, w: r.width, h: r.bottom - top, horizontal: svg.dataset.buildNight === "horizontal" };
+      });
+      const clip = geo.horizontal
+        ? { x: geo.x, y: geo.y + geo.h / 2 - 4, width: geo.w, height: 9 }
+        : { x: geo.x + geo.w / 2 - 4, y: geo.y, width: 9, height: geo.h };
+      const png = (await page.screenshot({ clip })).toString("base64");
+      return page.evaluate(async ({ png, horizontal }) => {
+        for (const el of document.querySelectorAll("[data-probe-hide]")) { el.style.visibility = el.dataset.probeHide; delete el.dataset.probeHide; }
+        const img = new Image();
+        img.src = `data:image/png;base64,${png}`;
+        await img.decode();
+        const canvas = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height });
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        const px = (a, b) => { const d = ctx.getImageData(horizontal ? a : b, horizontal ? b : a, 1, 1).data; return d[0] + d[1] + d[2]; };
+        const length = horizontal ? img.width : img.height;
+        const scale = (horizontal ? img.height : img.width) / 9;
+        const mid = Math.round(4 * scale);
+        let end = -1;
+        for (let i = 0; i < length; i++) if (Math.abs(px(i, mid) - px(i, 0)) > 60) end = i;
+        return { end: (end + 1) / scale, length: length / scale };
+      }, { png, horizontal: geo.horizontal });
+    };
     const scrollTo = async (y) => {
       await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
       await page.waitForTimeout(1500);
@@ -215,6 +251,7 @@ async (page) => {
         const r = el.getBoundingClientRect();
         return { top: r.top + scrollY, height: r.height, vh: innerHeight };
       });
+      const at = `motion ${width}px`;
       const s0 = box.top - box.vh;
       const s1 = box.top - 0.85 * box.vh;
       const s2 = box.top + box.height - 0.6 * box.vh;
@@ -224,9 +261,10 @@ async (page) => {
       const mid = await drawState();
       await scrollTo(s2 + 50);
       const after = await drawState();
+      const line = await axisEnd();
+      assert(line.end >= line.length - 2, `Axis line must reach its end when drawn: ${JSON.stringify(line)} (${at})`);
       await scrollTo(s0);
       const back = await drawState();
-      const at = `motion ${width}px`;
       assert(before.dash > 0.95 && before.hidden > 95, `Drawing must start undrawn: ${JSON.stringify(before)} (${at})`);
       assert(mid.dash < before.dash && mid.dash > 0.02 && mid.hidden < before.hidden && mid.hidden > 0, `Drawing must be part drawn mid-chapter: ${JSON.stringify(mid)} (${at})`);
       assert(after.dash < 0.01 && after.hidden === 0, `Drawing must be complete at the end: ${JSON.stringify(after)} (${at})`);
