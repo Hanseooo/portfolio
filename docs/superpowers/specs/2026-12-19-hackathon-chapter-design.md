@@ -115,7 +115,7 @@ As a recruiter, I want to see what one night of building looked like, so that th
 
 **Drawing**
 - Desktop and tablet: a horizontal time axis in the dimension-line vocabulary of `components/geometry`.
-- Ticks are uniform: one per commit, placed by exact second. Density shows the busy hours on its own.
+- One tick per commit, placed by exact second. Density shows the busy hours. Amended 2026-12-19: each tick is as tall as the lines its commit changed (log scale), so the line reads as a waveform.
 - Moments are labelled markers with their time. The freeze is the one red mark (`--cs-signal`).
 - The axis ends on the result block:
   - Overall Champion, the event name and dates
@@ -157,7 +157,7 @@ A new record in `lib/projects.ts`. Its content is taken from the PlanTrace READM
 - `pipeline`: Upload → Extract → Confirm → Check → Review → Export.
 - `role`: "Sole developer, team of 3" (was "Sole developer"; changed 2026-12-19, see the plan's later decisions). The overview ends with one sentence: commits under Aaron's GitHub account came from his laptop, which Hans used as a second machine to work in parallel.
 - `github: "https://github.com/Hanseooo/PlanTrace"`. `live: "https://plan-trace-gov.vercel.app"` (OD-3).
-- `gallery` and `heroImage`: the screenshots, plus the certificate photo captioned with what the certificate says, never "champion".
+- `gallery` and `heroImage`: the screenshots, plus the certificate photo captioned with what the certificate says, never "champion". Amended 2026-12-19: the certificate photo is left out (OD-7).
 
 The docket's curation cap rises from six to seven. Hans said it may rise to eight later.
 
@@ -255,7 +255,7 @@ Each test is shown red first: for example, the chapter projection test fails bef
 > **Overall Champion**, Davao Student Startup Summit 4: Hackathon Edition (DICE · Davao Startup Week 2026), Nov 2026
 > Sole developer of PlanTrace, a plan consistency checker for city LGU planning offices. AI extraction of programs and projects from city plans into one reviewable table, with duplicate, orphan, CCC and zone-conflict checks that cite source pages. Built overnight on Next.js, FastAPI, Postgres and LangChain (Gemini).
 
-## Appendix B · Draft copy (OD-1, awaiting Hans's approval)
+## Appendix B · Draft copy (OD-1, approved by Hans 2026-12-19; shipped wording in Task 8 notes of the plan)
 
 **Hero card (AC-01)**
 - Attribution: Hackathon · Nov 2026
