@@ -35,6 +35,7 @@ export interface ProjectDetailProjection {
   /** Gallery with hero EXCLUDED — deduplication */
   gallery: StaticImageData[];
   githubUrl?: string;
+  award?: { text: string; href: string };
   liveUrl?: string;
   client?: string;
   /** Position in collection (1-based) */
@@ -72,6 +73,7 @@ export function getProjectDetail(slug: string): ProjectDetailProjection | null {
     gallery: p.gallery.filter((img) => img !== p.heroImage),
     githubUrl: p.github,
     liveUrl: p.live,
+    award: p.award,
     client: p.clientConsent ? p.client : undefined,
     position: index + 1,
     totalInCollection: projects.length,

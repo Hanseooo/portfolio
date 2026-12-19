@@ -1,5 +1,6 @@
 // components/routes/ProjectEvidenceBody.tsx
 import { ScreenshotFrame } from "@/components/evidence";
+import HandoffLink from "@/components/shell/HandoffLink";
 import ScreenshotGallery from "@/components/evidence/ScreenshotGallery";
 import { ScreenshotViewer, ShotThumb } from "@/components/evidence/ScreenshotViewer";
 import StructuredReveal from "@/components/motion/StructuredReveal";
@@ -89,6 +90,22 @@ export default function ProjectEvidenceBody({ project }: ProjectEvidenceBodyProp
                   {project.overview}
                 </p>
               </div>
+
+              {project.award && (
+                <div className="mt-8">
+                  <h3 className="mb-3 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-[color:var(--cs-text-secondary)]">
+                    Result
+                  </h3>
+                  <p className="readable-measure text-base leading-relaxed md:text-lg">
+                    <HandoffLink
+                      href={project.award.href}
+                      className="text-[color:var(--cs-signal-text)] underline underline-offset-4"
+                    >
+                      {project.award.text}
+                    </HandoffLink>
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </section>

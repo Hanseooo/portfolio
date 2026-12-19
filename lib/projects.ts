@@ -1,4 +1,7 @@
 // lib/projects.ts
+import planTraceFindings from "@/app/assets/projects/plantrace/screen-findings.webp";
+import planTraceMatrix from "@/app/assets/projects/plantrace/screen-ccc-matrix.webp";
+import { HACKATHON_AWARD } from "@/lib/hackathon";
 import simplyNoteHero from "@/app/assets/projects/simplyNote/hero.webp"
 import simplyNote1 from "@/app/assets/projects/simplyNote/1.webp";
 import simplyNote2 from "@/app/assets/projects/simplyNote/2.webp";
@@ -154,6 +157,8 @@ export type Project = {
     gallery: StaticImageData[];
     github?: string;
     live?: string;
+    /** A recorded result, shown in the Brief and linked to its evidence. */
+    award?: { text: string; href: string };
     client?: string;
     clientConsent?: boolean;
     /** ISO date of the last content change; sitemap falls back to CONTENT_UPDATED */
@@ -375,6 +380,36 @@ export const projects: Project[] = [
     gallery: clariftImages,
     github: "https://github.com/Hanseooo/clarift",
     live: "https://www.clarift.me/",
+  },
+  {
+    slug: "plantrace",
+    title: "PlanTrace",
+    subtitle: "A plan consistency checker for city LGUs",
+    heroImage: planTraceFindings,
+    ogImageSrc: "app/assets/projects/plantrace/screen-findings.webp",
+    year: "2026",
+    problem:
+      "A city's plans (CLUP, CDP, LDIP, AIP, LDRRMP, LCCAP) should connect, but offices often write them separately. The same project shows up twice with different costs, investment-plan projects have no parent in the development plan, and projects clash with each other or with land use and hazard zones. Planners find these by hand, including the Conflict-Compatibility-Complementarity (CCC) test, which compares projects pair by pair.",
+    technicalDecisions: [],
+    overview:
+      "PlanTrace is a plan consistency checker for city LGUs. A planner uploads the city's plans, AI extracts every program, project and activity (PPA) into one table, and the planner confirms it. Four checks then run: duplicates, orphans, CCC pairs and zone conflicts. Each finding shows its reason and source page, and a person confirms or rejects it. Built overnight for City Planning and Development Office staff in Davao Region, on a synthetic demo city. Commits under Aaron's GitHub account came from his laptop, which I used as a second machine to work in parallel.",
+    features: [
+      "Duplicate check across plans",
+      "Orphan check for projects with no parent in the development plan",
+      "CCC pairs, as a matrix with Excel export",
+      "Zone conflict check",
+      "Editable PPA table with the source page beside each row",
+    ],
+    role: "Sole developer",
+    kind: "Hackathon",
+    stack: ["Next.js", "FastAPI", "PostgreSQL (Supabase)", "LangChain"],
+    integrations: ["Gemini", "OpenRouter"],
+    pipeline: { steps: ["Upload", "Extract", "Confirm", "Check", "Review", "Export"].map((label) => ({ label })) },
+    gallery: [planTraceFindings, planTraceMatrix],
+    github: "https://github.com/Hanseooo/PlanTrace",
+    live: "https://plan-trace-gov.vercel.app",
+    award: { text: HACKATHON_AWARD, href: "/#hackathon" },
+    updated: "2026-12-19",
   },
   {
     slug: "simply-note",
