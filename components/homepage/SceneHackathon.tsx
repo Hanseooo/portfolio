@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { HomepageSceneFrame } from "@/components/frames";
 import HandoffLink from "@/components/shell/HandoffLink";
+import BuildNightDrawEffect from "@/components/motion/BuildNightDrawEffect";
 import { SECTION_IDS } from "@/lib/anchor-navigation";
 import { axisFraction, axisPoint, type AxisOrientation } from "@/lib/build-night";
 import type { HomepageHackathonProjection } from "@/lib/content/homepage-projections";
@@ -104,7 +105,7 @@ export default function SceneHackathon({ data }: SceneHackathonProps) {
             closest moments (36 of 548 minutes apart) keep their labels apart.
             From md: horizontal, labels alternating above and below, the last ones
             allowed into the right margin the axis leaves free. */}
-        <div data-build-drawing="" className="col-span-4 md:col-span-8 lg:col-span-12 mt-12 md:mt-36 md:mb-36 md:mr-[9%]">
+        <div data-build-drawing="" className="col-span-4 md:col-span-8 lg:col-span-12 mt-12 md:mt-0 md:py-36 md:mr-[9%]">
           <div className="relative h-[60rem] md:h-10">
             <BuildNightAxis data={data} orientation="vertical" className="left-0 top-0 h-full w-10 md:hidden" />
             <BuildNightAxis data={data} orientation="horizontal" className="inset-0 hidden h-full w-full md:block" />
@@ -136,6 +137,7 @@ export default function SceneHackathon({ data }: SceneHackathonProps) {
               ))}
             </ol>
           </div>
+          <BuildNightDrawEffect containerSelector="#hackathon [data-build-drawing]" />
         </div>
 
         {/* The axis ends here: its line continues down the result block's edge. */}

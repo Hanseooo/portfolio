@@ -121,6 +121,45 @@ export function createEvidenceDepth(targets: EvidenceDepthTargets): GSAPEffectCl
   };
 }
 
+export interface BuildNightDrawTargets {
+  /** The drawing wrapper: holds both axis SVGs (only one displays) and drives the trigger. */
+  containerEl: HTMLElement;
+}
+
+/**
+ * Chapter 05 build night: the axis draws along, and each commit tick appears at
+ * its own place on the timeline, so the draw replays the night at its real pace.
+ * Scrubbed, so it reverses on the way back. Only stroke-dashoffset and opacity
+ * change, never layout.
+ */
+export function createBuildNightDraw({ containerEl }: BuildNightDrawTargets): GSAPEffectCleanup {
+  const axes = containerEl.querySelectorAll<SVGElement>("[data-build-axis]");
+  const marks = [...containerEl.querySelectorAll<SVGLineElement>("[data-build-tick], [data-build-moment]")];
+
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: containerEl,
+      start: "top 85%",
+      end: "bottom 60%",
+      scrub: 1,
+    },
+  });
+  tl.fromTo(axes, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1, ease: "none", autoRound: false }, 0);
+  for (const mark of marks) {
+    const vertical = mark.closest("svg")?.dataset.buildNight === "vertical";
+    const along = Number(mark.getAttribute(vertical ? "y1" : "x1")) / 1000;
+    tl.fromTo(mark, { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none" }, along * 0.99);
+  }
+
+  return {
+    destroy: () => {
+      tl.scrollTrigger?.kill();
+      tl.kill();
+      gsap.set([...axes, ...marks], { clearProps: "strokeDasharray,strokeDashoffset,opacity" });
+    },
+  };
+}
+
 /**
  * Refresh all ScrollTrigger instances — call after route change or
  * layout shift. Debounced internally by ScrollTrigger.

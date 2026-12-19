@@ -175,6 +175,82 @@ async (page) => {
       }
     }
 
+    // ── Scroll-linked draw (normal motion) ──
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.addInitScript(() => {
+      window.__chapterShift = 0;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (entry.hadRecentInput) continue;
+          if (entry.sources?.some((s) => s.node && document.getElementById("hackathon")?.contains(s.node))) window.__chapterShift += entry.value;
+        }
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+    const drawState = () =>
+      page.evaluate(() => {
+        const svg = [...document.querySelectorAll("#hackathon svg[data-build-night]")].find((el) => el.getClientRects().length > 0);
+        const ticks = [...svg.querySelectorAll("[data-build-tick]")];
+        return {
+          dash: parseFloat(getComputedStyle(svg.querySelector("[data-build-axis]")).strokeDashoffset) || 0,
+          hidden: ticks.filter((t) => Number(getComputedStyle(t).opacity) < 0.01).length,
+          height: document.getElementById("hackathon").getBoundingClientRect().height,
+        };
+      });
+    const scrollTo = async (y) => {
+      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+      await page.waitForTimeout(1500);
+    };
+    report.draw = {};
+    for (const width of [1440, 375]) {
+      await page.setViewportSize({ width, height: 900 });
+      await ready(base);
+      await page.waitForTimeout(500);
+      const box = await page.locator("#hackathon [data-build-drawing]").evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return { top: r.top + scrollY, height: r.height, vh: innerHeight };
+      });
+      const s0 = box.top - box.vh;
+      const s1 = box.top - 0.85 * box.vh;
+      const s2 = box.top + box.height - 0.6 * box.vh;
+      await scrollTo(s0);
+      const before = await drawState();
+      await scrollTo((s1 + s2) / 2);
+      const mid = await drawState();
+      await scrollTo(s2 + 50);
+      const after = await drawState();
+      await scrollTo(s0);
+      const back = await drawState();
+      const at = `motion ${width}px`;
+      assert(before.dash > 0.95 && before.hidden > 95, `Drawing must start undrawn: ${JSON.stringify(before)} (${at})`);
+      assert(mid.dash < before.dash && mid.dash > 0.02 && mid.hidden < before.hidden && mid.hidden > 0, `Drawing must be part drawn mid-chapter: ${JSON.stringify(mid)} (${at})`);
+      assert(after.dash < 0.01 && after.hidden === 0, `Drawing must be complete at the end: ${JSON.stringify(after)} (${at})`);
+      assert(back.dash > 0.95 && back.hidden > 95, `Drawing must reverse when scrolling back: ${JSON.stringify(back)} (${at})`);
+      assert(before.height === after.height, `Chapter height changed while drawing: ${before.height} → ${after.height} (${at})`);
+      const shift = await page.evaluate(() => window.__chapterShift);
+      assert(shift === 0, `Layout shift inside the chapter: ${shift} (${at})`);
+      report.draw[width] = { before, mid, after, back };
+    }
+
+    // ── JavaScript off: the server markup is the finished drawing ──
+    const noJs = await page.context().browser().newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
+    try {
+      const plain = await noJs.newPage();
+      await plain.goto(base);
+      const state = await plain.evaluate(() => {
+        const svg = [...document.querySelectorAll("#hackathon svg[data-build-night]")].find((el) => el.getClientRects().length > 0);
+        const ticks = [...svg.querySelectorAll("[data-build-tick]")];
+        return {
+          ticks: ticks.length,
+          hidden: ticks.filter((t) => Number(getComputedStyle(t).opacity) < 0.01).length,
+          dash: getComputedStyle(svg.querySelector("[data-build-axis]")).strokeDashoffset,
+        };
+      });
+      assert(state.ticks === 101 && state.hidden === 0 && (parseFloat(state.dash) || 0) === 0, `Without JS the drawing must be complete: ${JSON.stringify(state)}`);
+      report.noJs = state;
+    } finally {
+      await noJs.close();
+    }
+
     assert(errors.length === 0, `Browser errors: ${errors.join("\n")}`);
     return `PASS: ${JSON.stringify(report)}`;
   } finally {
