@@ -251,6 +251,59 @@ async (page) => {
       await noJs.close();
     }
 
+    // ── Hero award card (US-01) ──
+    const CARD_NAME = "Overall Champion, Davao Student Startup Summit 4 hackathon. Go to section 05 Hackathon";
+    const PROOF = [
+      ["Client-reported, Le Doux", "75%", "faster order processing"],
+      ["Hackathon · Nov 2026", "Overall Champion", "Davao Student Startup Summit 4"],
+      ["Building since", "2023", "from coursework to client work"],
+    ];
+    const inHackathon = () =>
+      page.evaluate(() => {
+        const r = document.getElementById("hackathon").getBoundingClientRect();
+        return {
+          hash: location.hash,
+          focused: document.activeElement?.id,
+          inView: r.top < innerHeight && r.bottom > 0 && Math.abs(r.top) < innerHeight / 2,
+        };
+      });
+    for (const width of [1440, 375]) {
+      for (const activate of ["keyboard", "click"]) {
+        await page.setViewportSize({ width, height: 900 });
+        await ready(base);
+        await page.waitForTimeout(800);
+        const cards = await page.locator('[data-reveal-id="hero-proof"] > div > *').evaluateAll((nodes) =>
+          nodes.map((n) => ({ tag: n.tagName, spans: [...n.children].map((c) => c.textContent.trim()), name: n.getAttribute("aria-label"), href: n.getAttribute("href") })),
+        );
+        const at = `hero ${activate} ${width}px`;
+        assert(JSON.stringify(cards.map((c) => c.spans)) === JSON.stringify(PROOF), `Proof cards must read ${JSON.stringify(PROOF)}, read ${JSON.stringify(cards.map((c) => c.spans))} (${at})`);
+        const links = cards.filter((c) => c.tag === "A");
+        assert(links.length === 1 && cards[1].tag === "A", `Exactly the middle card must be a link (${at})`);
+        assert(links[0].name === CARD_NAME && links[0].href === "/#hackathon", `Card link: ${JSON.stringify(links[0])} (${at})`);
+        const card = page.getByRole("link", { name: CARD_NAME, exact: true });
+        if (activate === "keyboard") {
+          await card.focus();
+          await page.keyboard.press("Enter");
+        } else {
+          await card.click();
+        }
+        await page.waitForTimeout(1600);
+        const state = await inHackathon();
+        assert(state.hash === "#hackathon" && state.focused === "hackathon" && state.inView, `Card must land on #hackathon with focus: ${JSON.stringify(state)} (${at})`);
+      }
+    }
+    // Focus ring: Tab to the card and read its outline.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await ready(base);
+    await setTheme("light");
+    const card = page.getByRole("link", { name: CARD_NAME, exact: true });
+    await card.focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await page.waitForTimeout(500); // transition-colors also eases the outline color
+    const ring = await card.evaluate((el) => ({ active: document.activeElement === el, style: getComputedStyle(el).outlineStyle, color: getComputedStyle(el).outlineColor }));
+    assert(ring.active && ring.style === "solid" && ring.color === TOKENS.light.signal, `Card focus ring must use --cs-focus-ring: ${JSON.stringify(ring)}`);
+
     assert(errors.length === 0, `Browser errors: ${errors.join("\n")}`);
     return `PASS: ${JSON.stringify(report)}`;
   } finally {

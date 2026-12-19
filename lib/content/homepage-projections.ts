@@ -14,6 +14,7 @@ import { experience, type ExperienceRecord } from "@/lib/experience";
 import { certificates } from "@/lib/certificates";
 import { HACKATHON, BUILD_NIGHT_MOMENTS, CODE_FREEZE } from "@/lib/hackathon";
 import { PLANTRACE_COMMITS } from "@/lib/plantrace-commits";
+import { DESTINATIONS } from "@/lib/destinations";
 import { EMAIL_ADDRESS, LINKEDIN_URL, GITHUB_URL } from "@/components/utils/externalLinks";
 import type {
   ProofFigure,
@@ -110,14 +111,19 @@ export const AVAILABILITY = "Open to work · Full-time & freelance · Davao, PH 
 export const SITE_DESCRIPTION =
   "Hans Amoguis builds applied AI products end to end, from LangGraph pipelines and RAG to the Next.js and FastAPI apps around them.";
 
-/** Projects with a live link, counted from the records so the figure can't drift. More live on GitHub. */
-function liveProductsProof(): ProofFigure {
-  const live = projects.filter((project) => project.live);
+/** The hackathon win; links to chapter 05, where the build night is drawn. */
+function hackathonProof(): ProofFigure {
+  // Event name before ": Hackathon Edition", the card's room allows no more.
+  const event = HACKATHON.event.split(":")[0];
   return {
-    value: String(live.length),
-    label: "live products, more on GitHub",
-    attribution: "Projects",
-    source: { source: "lib/projects.ts", recordId: live.map((project) => project.slug).join(",") },
+    value: HACKATHON.result,
+    label: event,
+    attribution: "Hackathon · Nov 2026",
+    source: { source: "lib/hackathon.ts", recordId: "HACKATHON" },
+    link: {
+      destination: "scene-hackathon",
+      accessibleName: `${HACKATHON.result}, ${event} hackathon. ${DESTINATIONS["scene-hackathon"].accessibleName}`,
+    },
   };
 }
 
@@ -137,7 +143,7 @@ export function getHomepageIdentity(): HomepageIdentityProjection {
       "I build maintainable full-stack and AI products with clear architecture, clean implementation, and practical user experience.",
     immediateProof: [
       leDouxProof,
-      liveProductsProof(),
+      hackathonProof(),
       {
         value: String(BUILDING_SINCE),
         label: "from coursework to client work",

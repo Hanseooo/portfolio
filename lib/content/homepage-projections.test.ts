@@ -2,12 +2,20 @@ import { describe, expect, it } from "vitest";
 import { getHomepageHackathon, getHomepageIdentity } from "./homepage-projections";
 
 describe("hero proof", () => {
-  it("reads client outcome, live products, then the year building started", () => {
-    const proof = getHomepageIdentity().immediateProof.map(({ attribution, value, label }) => [attribution, value, label]);
-    expect(proof).toEqual([
+  it("reads client outcome, the hackathon win, then the year building started", () => {
+    const proof = getHomepageIdentity().immediateProof;
+    expect(proof.map(({ attribution, value, label }) => [attribution, value, label])).toEqual([
       ["Client-reported, Le Doux", "75%", "faster order processing"],
-      ["Projects", "5", "live products, more on GitHub"],
+      ["Hackathon · Nov 2026", "Overall Champion", "Davao Student Startup Summit 4"],
       ["Building since", "2023", "from coursework to client work"],
+    ]);
+    expect(proof.map((item) => item.link)).toEqual([
+      undefined,
+      {
+        destination: "scene-hackathon",
+        accessibleName: "Overall Champion, Davao Student Startup Summit 4 hackathon. Go to section 05 Hackathon",
+      },
+      undefined,
     ]);
   });
 });
