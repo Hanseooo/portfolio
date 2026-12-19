@@ -45,6 +45,13 @@ async (page) => {
     assert((await award.textContent())?.trim() === AWARD, `Award link must read the award: ${await award.textContent()}`);
     assert(!/\d+\s?%|\b(accuracy|faster|saves?|reduced)\b/i.test(main), "No measured figures (AC-15)");
     assert(!/\bDS3\b/.test(main), "No DS3 abbreviation (SH-01)");
+    for (const name of [/^Previous:/, /^Next:/]) {
+      const link = page.getByRole("link", { name });
+      const label = await link.getAttribute("aria-label");
+      assert(!/: (Previous|Next)$/.test(label), `Record step link must name its destination: "${label}"`);
+      const step = (await link.innerText()).trim();
+      assert((step.match(/[←→]/g) ?? []).length === 1, `Record step link must show one arrow: "${step}"`);
+    }
     const live = page.locator('a[href="https://plan-trace-gov.vercel.app"]').first();
     assert(await live.getAttribute("target") === "_blank", "Live link must open a new tab");
     const status = (await page.request.get("https://plan-trace-gov.vercel.app")).status();

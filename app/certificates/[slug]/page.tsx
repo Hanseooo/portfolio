@@ -42,10 +42,10 @@ export default async function CertificatePage({ params }: CertificatePageProps) 
 
   // Continuation targets — non-wrapping adjacency
   const prevTarget = cert.prevSlug
-    ? { label: `← Previous`, href: `/certificates/${cert.prevSlug}` }
+    ? { label: getCertificateDetail(cert.prevSlug)?.title ?? "Previous", href: `/certificates/${cert.prevSlug}` }
     : null;
   const nextTarget = cert.nextSlug
-    ? { label: `Next →`, href: `/certificates/${cert.nextSlug}` }
+    ? { label: getCertificateDetail(cert.nextSlug)?.title ?? "Next", href: `/certificates/${cert.nextSlug}` }
     : null;
 
   return (
