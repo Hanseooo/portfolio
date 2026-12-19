@@ -18,6 +18,7 @@ import {
 import { SITE_DESCRIPTION, SITE_HEADLINE } from "@/lib/content/homepage-projections";
 import { buildItems } from "@/lib/skills";
 import hansPortrait from "@/app/assets/myImages/hans.webp";
+import { HACKATHON_AWARD } from "@/lib/hackathon";
 
 const siteUrl = SITE_URL;
 
@@ -97,6 +98,7 @@ const personLd = {
   knowsAbout: buildItems,
   alumniOf: { "@type": "CollegeOrUniversity", name: "Holy Cross of Davao College" },
   affiliation: { "@type": "Organization", name: "DurianPy" },
+  award: HACKATHON_AWARD,
   sameAs: [GITHUB_URL, LINKEDIN_URL, X_URL, INSTAGRAM_URL],
 };
 

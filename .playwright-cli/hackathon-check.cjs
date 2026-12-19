@@ -304,6 +304,29 @@ async (page) => {
     const ring = await card.evaluate((el) => ({ active: document.activeElement === el, style: getComputedStyle(el).outlineStyle, color: getComputedStyle(el).outlineColor }));
     assert(ring.active && ring.style === "solid" && ring.color === TOKENS.light.signal, `Card focus ring must use --cs-focus-ring: ${JSON.stringify(ring)}`);
 
+    // ── Person JSON-LD award and the About sentence (US-04) ──
+    const AWARD = "Overall Champion, Davao Student Startup Summit 4: Hackathon Edition (November 2026)";
+    const ABOUT_SENTENCE =
+      "In November 2026, my team On the Spot won Overall Champion at the Davao Student Startup Summit 4: Hackathon Edition with PlanTrace, a plan consistency checker for city LGUs that I built as the sole developer.";
+    await ready(base);
+    const person = await page.evaluate(() =>
+      [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => JSON.parse(s.textContent)).find((d) => d["@type"] === "Person"),
+    );
+    assert(person?.award === AWARD, `Person JSON-LD award: ${person?.award}`);
+    await ready(`${base}/about`);
+    const about = await page.locator('section[aria-labelledby="about-focus"]').evaluate((s) => ({
+      text: s.textContent.replace(/\s+/g, " "),
+      links: [...s.querySelectorAll('a[href="/#hackathon"]')].map((a) => a.textContent.trim()),
+    }));
+    assert(about.text.includes(ABOUT_SENTENCE), `About must carry the award sentence: ${about.text}`);
+    assert(about.links.length === 1, `About must link the award to /#hackathon: ${about.links}`);
+    await page.locator('section[aria-labelledby="about-focus"] a[href="/#hackathon"]').click();
+    await page.waitForURL(`${base}/#hackathon`);
+    await page.waitForTimeout(2500);
+    const fromAbout = await inHackathon();
+    // Cross-route arrival scrolls like existing chapters (/about → /#contact); none of them moves focus yet.
+    assert(fromAbout.hash === "#hackathon" && fromAbout.inView, `From /about the link must land on #hackathon: ${JSON.stringify(fromAbout)}`);
+
     assert(errors.length === 0, `Browser errors: ${errors.join("\n")}`);
     return `PASS: ${JSON.stringify(report)}`;
   } finally {
