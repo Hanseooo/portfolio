@@ -8,6 +8,7 @@ This glossary defines content and route-family terms used by the portfolio redes
 - **Evidence unit:** A source-backed claim, artifact, technical decision, image, metadata item, or available external link.
 - **Record continuation:** The orientation choices that return to a collection index or move to the previous or next record.
 - **Utility state:** A loading, rendering-error, or not-found presentation that preserves the surrounding portfolio context.
+- **Evidence drawing:** Line work in which every mark stands for a real, dated record, such as one tick per commit. It differs from constructed geometry, which is composition only, and from fake telemetry, which presents invented labels or data as real.
 - **Page family:** A shared orientation and reading contract across related routes. A page family does not require every route to use an identical visible template.
 
 
