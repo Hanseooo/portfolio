@@ -14,8 +14,8 @@ async page => {
   await page.locator('div[aria-hidden="true"][class*="z-[10000]"]').waitFor({ state: "hidden" });
 
   // Section order and removed scene
-  const order = await page.evaluate(() => [...document.querySelectorAll("main section[id]")].map((s) => s.id).filter((id) => ["identity", "flagships", "stack", "experience", "more-work", "presence", "contact"].includes(id)));
-  assert(JSON.stringify(order) === JSON.stringify(["identity", "flagships", "stack", "experience", "presence", "contact"]), `Wrong section order: ${order}`);
+  const order = await page.evaluate(() => [...document.querySelectorAll("main section[id]")].map((s) => s.id).filter((id) => ["identity", "flagships", "stack", "experience", "hackathon", "more-work", "presence", "contact"].includes(id)));
+  assert(JSON.stringify(order) === JSON.stringify(["identity", "flagships", "stack", "experience", "hackathon", "presence", "contact"]), `Wrong section order: ${order}`);
   assert(await page.locator("#more-work").count() === 0, "#more-work must no longer exist");
 
   // View All Projects is the last element of Selected Work
@@ -30,11 +30,11 @@ async page => {
   });
   assert(presence, "GitHub band must render above the About heading");
 
-  // Chapter rail: six entries, active marker follows scroll (rail shows at wide desktop)
+  // Chapter rail: seven entries, active marker follows scroll (rail shows at wide desktop)
   await page.setViewportSize({ width: 1920, height: 1000 });
   const nav = page.getByRole("navigation", { name: "Homepage sections", exact: true });
-  const chapters = ["01 Identity", "02 Selected Work", "03 Capabilities", "04 Experience", "05 Presence", "06 Contact"];
-  assert(await nav.getByRole("button").count() === 6, `Chapter rail must have six entries, has ${await nav.getByRole("button").count()}`);
+  const chapters = ["01 Identity", "02 Selected Work", "03 Capabilities", "04 Experience", "05 Hackathon", "06 Presence", "07 Contact"];
+  assert(await nav.getByRole("button").count() === 7, `Chapter rail must have seven entries, has ${await nav.getByRole("button").count()}`);
   for (const chapter of chapters) {
     await nav.getByRole("button", { name: `Go to section ${chapter}`, exact: true }).click();
     await page.waitForTimeout(1100);

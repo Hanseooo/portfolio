@@ -23,7 +23,7 @@ export default function ScenePresence({ data }: ScenePresenceProps) {
   return (
     <HomepageSceneFrame
       id={SECTION_IDS.presence}
-      sceneNumber="05"
+      sceneNumber="06"
       heading="Presence"
       surface="reading"
       className="relative overflow-hidden isolate"

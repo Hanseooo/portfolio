@@ -30,6 +30,7 @@ export const SECTION_IDS = {
   flagships: "flagships",
   stack: "stack",
   experience: "experience",
+  hackathon: "hackathon",
   presence: "presence",
   contact: "contact",
 } as const;
