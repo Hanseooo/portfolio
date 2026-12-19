@@ -74,7 +74,7 @@ Test: every changed line traces to the request.
 - Dev server: `pnpm dev` (evidence: `package.json` scripts)
 - Unit tests: `pnpm test` (Vitest, `*.test.ts` beside the code)
 - Integration/E2E: no runner. Browser checks are `.playwright-cli/*-check.cjs` scripts run with `playwright-cli run-code --filename=<script>` against `pnpm dev`
-- Pre-merge verify: `pnpm test && pnpm lint && pnpm build`
+- Pre-merge verify: `pnpm test && pnpm lint && pnpm build` (CI runs the same on pushes to main and on pull requests: `.github/workflows/ci.yml`)
 
 ## Tooling Lock
 - Canonical package manager: `pnpm` (evidence: `pnpm-lock.yaml`)
