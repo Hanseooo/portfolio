@@ -1056,3 +1056,13 @@ article:has(.local-nav-bar) .scroll-target {
 @keyframes field-invalid {
   from { scale: 0 1; }
 }
+
+/* Arrival cover (BrandedArrival): script removes it within ~1.5s of hydration. If the
+   scripts never run, this takes it out of the way on its own. No-JS visits never see
+   it at all (noscript rule in app/layout.tsx). */
+[data-arrival-cover] {
+  animation: arrival-failsafe 0s linear 4s forwards;
+}
+@keyframes arrival-failsafe {
+  to { visibility: hidden; pointer-events: none; }
+}

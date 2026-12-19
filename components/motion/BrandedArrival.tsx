@@ -177,6 +177,7 @@ export default function BrandedArrival() {
       {visible && (
         <motion.div
           key="branded-arrival"
+          data-arrival-cover=""
           initial={{ y: "0%" }}
           exit={{ y: "-100%" }}
           transition={{

@@ -120,6 +120,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="bg-[color:var(--cs-foundation)] text-[color:var(--cs-text-primary)] antialiased min-h-screen">
         <JsonLd data={personLd} />
         <JsonLd data={websiteLd} />
+        {/* Only script removes the arrival cover, so without it the cover never shows. */}
+        <noscript>
+          <style>{"[data-arrival-cover]{display:none}"}</style>
+        </noscript>
         <PortfolioProviders>
           <PortfolioFrame>
             {children}
