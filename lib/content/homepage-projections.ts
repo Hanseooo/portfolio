@@ -1,7 +1,7 @@
 // lib/content/homepage-projections.ts
 
 /**
- * Named content projections for the six homepage scenes.
+ * Named content projections for the seven homepage scenes.
  * These are DETERMINISTIC views of authoritative records.
  * They do NOT create new factual claims.
  */
@@ -12,6 +12,8 @@ import hansPortraitDark from "@/app/assets/myImages/hans2.webp";
 import { projects } from "@/lib/projects";
 import { experience, type ExperienceRecord } from "@/lib/experience";
 import { certificates } from "@/lib/certificates";
+import { HACKATHON, BUILD_NIGHT_MOMENTS, CODE_FREEZE } from "@/lib/hackathon";
+import { PLANTRACE_COMMITS } from "@/lib/plantrace-commits";
 import { EMAIL_ADDRESS, LINKEDIN_URL, GITHUB_URL } from "@/components/utils/externalLinks";
 import type {
   ProofFigure,
@@ -249,6 +251,76 @@ export function getHomepageExperience(): HomepageExperienceProjection {
       image: eskwelabsCert.image,
       credentialUrl: eskwelabsCert.credentialUrl,
       source: { source: "lib/certificates.ts", recordId: eskwelabsCert.slug },
+    },
+  };
+}
+
+// ─── Scene 05: Hackathon ────────────────────────────────────────────
+
+export interface BuildNightMoment {
+  at: string;
+  /** HH:MM sliced from the +08:00 ISO string, so server and client render the same label. */
+  time: string;
+  label: string;
+  freeze?: true;
+}
+
+export interface HomepageHackathonProjection {
+  heading: string;
+  intro: string;
+  start: string;
+  end: string;
+  /** Every commit time, oldest first. */
+  ticks: string[];
+  commitCount: number;
+  moments: BuildNightMoment[];
+  result: {
+    value: string;
+    event: string;
+    dates: string;
+    organizedBy: string;
+    teamName: string;
+    members: readonly string[];
+    projectHref: string;
+    projectLinkLabel: string;
+  };
+}
+
+function requireCommit(sha: string) {
+  const commit = PLANTRACE_COMMITS.find((record) => record.sha === sha);
+  if (!commit) {
+    throw new Error(`Homepage projection requires PlanTrace commit: ${sha}`);
+  }
+  return commit;
+}
+
+export function getHomepageHackathon(): HomepageHackathonProjection {
+  const ticks = PLANTRACE_COMMITS.map((commit) => commit.at);
+  const start = ticks[0];
+  const end = ticks[ticks.length - 1];
+  return {
+    heading: "One night. One build.",
+    intro: `PlanTrace, ${HACKATHON.descriptor}, built solo from the first spec at ${start.slice(11, 16)} to the last merge at ${end.slice(11, 16)}. Every tick is one of its ${ticks.length} commits.`,
+    start,
+    end,
+    ticks,
+    commitCount: ticks.length,
+    moments: [
+      ...BUILD_NIGHT_MOMENTS.map(({ sha, label }) => {
+        const { at } = requireCommit(sha);
+        return { at, time: at.slice(11, 16), label };
+      }),
+      { at: CODE_FREEZE.at, time: CODE_FREEZE.at.slice(11, 16), label: CODE_FREEZE.label, freeze: true as const },
+    ],
+    result: {
+      value: HACKATHON.result,
+      event: HACKATHON.event,
+      dates: HACKATHON.dates,
+      organizedBy: `Organized by DICE, opening ${HACKATHON.occasion}`,
+      teamName: HACKATHON.teamName,
+      members: HACKATHON.members,
+      projectHref: `/projects/${HACKATHON.projectSlug}`,
+      projectLinkLabel: "See PlanTrace",
     },
   };
 }
