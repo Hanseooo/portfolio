@@ -1,17 +1,18 @@
 // app/projects/page.tsx
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import { getProjectCollection } from "@/lib/content/collection-projections";
 import { PageFamilyFrame, CompactMasthead } from "@/components/frames";
 import { RecordContinuation } from "@/components/evidence";
 import ProjectCatalogueRecord from "@/components/routes/ProjectCatalogueRecord";
 import GitHubPanel from "@/components/sections/GitHubPanel";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Projects",
   description:
-    "Selected full-stack and AI product engineering projects by Hans Amoguis, including Le Doux, Clarift, and SimplyNote.",
-  alternates: { canonical: "/projects" },
-};
+    "Selected full-stack and AI product engineering projects by Hans Amoguis, including PlanTrace (a plan consistency checker for city LGUs), Le Doux, Clarift, and SimplyNote.",
+  path: "/projects",
+});
 
 export default function ProjectsPage() {
   const { totalCount, records } = getProjectCollection();

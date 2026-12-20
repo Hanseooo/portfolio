@@ -10,17 +10,17 @@ async page => {
     window.revealCompletions = [];
     window.addEventListener("portfolio:reveal-complete", (event) => window.revealCompletions.push(event.detail.revealId));
   });
-  await page.goto("http://localhost:3123/");
+  await page.goto("http://localhost:3000/");
   await page.locator('div[aria-hidden="true"][class*="z-[10000]"]').waitFor({ state: "hidden" });
 
   // Section order and removed scene
-  const order = await page.evaluate(() => [...document.querySelectorAll("main section[id]")].map((s) => s.id).filter((id) => ["identity", "flagships", "stack", "experience", "more-work", "presence", "contact"].includes(id)));
-  assert(JSON.stringify(order) === JSON.stringify(["identity", "flagships", "stack", "experience", "presence", "contact"]), `Wrong section order: ${order}`);
+  const order = await page.evaluate(() => [...document.querySelectorAll("main section[id]")].map((s) => s.id).filter((id) => ["identity", "flagships", "stack", "experience", "hackathon", "more-work", "presence", "contact"].includes(id)));
+  assert(JSON.stringify(order) === JSON.stringify(["identity", "flagships", "stack", "experience", "hackathon", "presence", "contact"]), `Wrong section order: ${order}`);
   assert(await page.locator("#more-work").count() === 0, "#more-work must no longer exist");
 
-  // View All Projects is the last element of Selected Work
-  const lastLink = await page.locator("#flagships a").last().evaluate((a) => ({ href: a.getAttribute("href"), text: a.textContent.replace(/\s+/g, " ").trim() }));
-  assert(lastLink.href === "/projects" && /View All\s*Projects/i.test(lastLink.text), `Last Selected Work link: ${JSON.stringify(lastLink)}`);
+  // Selected Work closes on View All Projects (the GitHub panel sits beside it from lg)
+  const all = page.locator("#flagships a", { hasText: /View All\s*Projects/i });
+  assert((await all.count()) === 1 && (await all.getAttribute("href")) === "/projects", `View All Projects link: ${await all.count()} found`);
 
   // Live Activity above About inside Presence
   const presence = await page.locator("#presence").evaluate((section) => {
@@ -30,11 +30,11 @@ async page => {
   });
   assert(presence, "GitHub band must render above the About heading");
 
-  // Chapter rail: six entries, active marker follows scroll (rail shows at wide desktop)
+  // Chapter rail: seven entries, active marker follows scroll (rail shows at wide desktop)
   await page.setViewportSize({ width: 1920, height: 1000 });
   const nav = page.getByRole("navigation", { name: "Homepage sections", exact: true });
-  const chapters = ["01 Identity", "02 Selected Work", "03 Capabilities", "04 Experience", "05 Presence", "06 Contact"];
-  assert(await nav.getByRole("button").count() === 6, `Chapter rail must have six entries, has ${await nav.getByRole("button").count()}`);
+  const chapters = ["01 Identity", "02 Selected Work", "03 Capabilities", "04 Experience", "05 Hackathon", "06 Presence", "07 Contact"];
+  assert(await nav.getByRole("button").count() === 7, `Chapter rail must have seven entries, has ${await nav.getByRole("button").count()}`);
   for (const chapter of chapters) {
     await nav.getByRole("button", { name: `Go to section ${chapter}`, exact: true }).click();
     await page.waitForTimeout(1100);
@@ -51,5 +51,5 @@ async page => {
   for (const id of ["flagships", "stack", "presence"]) assert(await page.locator(`#${id}`).count() === 1, `#${id} must resolve`);
 
   assert(errors.length === 0, `Console errors: ${errors.join(" | ")}`);
-  console.log(JSON.stringify({ order, lastLink, completions }));
+  return "PASS " + JSON.stringify({ order, completions });
 }

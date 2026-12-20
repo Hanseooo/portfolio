@@ -3,6 +3,7 @@ import {
   getHomepageFlagships,
   getHomepageCapabilities,
   getHomepageExperience,
+  getHomepageHackathon,
   getHomepagePersonal,
   getHomepageContact,
 } from "@/lib/content/homepage-projections";
@@ -10,6 +11,7 @@ import {
   SceneIdentity,
   SceneFlagships,
   SceneExperience,
+  SceneHackathon,
   ScenePresence,
   SceneContact,
   HomepageChapterNav,
@@ -31,6 +33,7 @@ export default function Home() {
       <SceneFlagships data={flagships} />
       <TechStackSection id={SECTION_IDS.stack} capabilities={getHomepageCapabilities()} />
       <SceneExperience data={experience} />
+      <SceneHackathon data={getHomepageHackathon()} />
       <ScenePresence data={personal} />
       <SceneContact data={contact} />
     </>

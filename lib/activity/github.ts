@@ -1,3 +1,4 @@
+import { PROVIDER_TIMEOUT_MS } from "@/lib/activity/config";
 import { ActivityConfigError, getGitHubEnv } from "@/lib/activity/env";
 import type {
   ActivityErrorCode,
@@ -236,6 +237,7 @@ async function runQuery<T>(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ query, variables }),
+      signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
     });
 
     if (!response.ok) {

@@ -241,7 +241,7 @@ function ContactSheetForm({ focusName, onWriteAnother }: { focusName: boolean; o
                     checked={values.reason === reason}
                     onChange={() => update("reason", reason)}
                   />
-                  <span aria-hidden="true" className="size-2 shrink-0 border border-current group-has-checked/reason:bg-current" />
+                  <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full border border-current group-has-checked/reason:bg-current" />
                   {reason}
                 </label>
               ))}

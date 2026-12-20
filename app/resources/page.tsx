@@ -1,16 +1,18 @@
 // app/resources/page.tsx
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import { getResourceGroups } from "@/lib/content/collection-projections";
 import { PageFamilyFrame, CompactMasthead } from "@/components/frames";
 import { RecordContinuation } from "@/components/evidence";
 import ResourceGroupList from "@/components/routes/ResourceGroupList";
 import ResourceRail from "@/components/routes/ResourceRail";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Resources",
-  description: "Creators, agent skills, and tools Hans Amoguis learns from and works with.",
-  alternates: { canonical: "/resources" },
-};
+  description:
+    "Creators, agent skills, and tools Hans Amoguis learns from and works with.",
+  path: "/resources",
+});
 
 export default function ResourcesPage() {
   const groups = getResourceGroups();

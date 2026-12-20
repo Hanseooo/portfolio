@@ -3,7 +3,7 @@
 // motion they are never armed or masked. Run: playwright-cli run-code "$(cat file)"
 async (page) => {
   const assert = (ok, msg) => { if (!ok) throw new Error(msg); };
-  const base = "http://localhost:3100";
+  const base = "http://localhost:3000";
   const inView = () => page.evaluate(() => [...document.querySelectorAll("[data-draw]")]
     .filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight * 0.85; })
     .map((el) => ({ draw: el.dataset.draw, drawn: el.dataset.drawn ?? "unset", mask: getComputedStyle(el).maskImage, opacity: getComputedStyle(el.dataset.draw === "settle" ? el.firstElementChild : el).opacity })));

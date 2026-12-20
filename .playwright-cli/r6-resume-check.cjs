@@ -1,6 +1,6 @@
 // eslint-disable-next-line @typescript-eslint/no-unused-expressions -- Playwright CLI expects a function expression.
 async page => {
-  const BASE = "http://localhost:3123";
+  const BASE = "http://localhost:3000";
   const NAME = "Resume (PDF, opens in new tab)";
   const assert = (condition, message) => { if (!condition) throw new Error(message); };
   const errors = [];

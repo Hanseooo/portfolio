@@ -8,7 +8,7 @@ type SceneSurface = "foundation" | "reading" | "signal" | "raised";
 interface HomepageSceneFrameProps {
   /** Stable section ID — must match SECTION_IDS from lib/anchor-navigation */
   id: string;
-  /** Semantic scene number (01–06) for indexing */
+  /** Semantic scene number (01–07) for indexing */
   sceneNumber: string;
   /** Accessible heading text for the scene */
   heading: string;
@@ -41,7 +41,7 @@ const SURFACE_MAP: Record<SceneSurface, string> = {
  * - Standard scene boundary and reading-order guarantees
  * - Optional structured-reveal boundary (mounting point for Plan 4)
  *
- * Each of the six S3 scenes owns its internal composition.
+ * Each homepage scene owns its internal composition.
  * The frame does NOT dictate internal layout.
  */
 export default function HomepageSceneFrame({

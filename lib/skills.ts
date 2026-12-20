@@ -13,7 +13,7 @@ export const toolsItems = [
   "Antigravity CLI",
   "OpenCode",
   "Playwright CLI",
-  "Github CLI",
+  "GitHub CLI",
   "Docker",
   "Langfuse",
   "Langsmith",

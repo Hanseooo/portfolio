@@ -1,16 +1,17 @@
 // app/certificates/page.tsx
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import { getCertificateCollection } from "@/lib/content/collection-projections";
 import { PageFamilyFrame, CompactMasthead } from "@/components/frames";
 import { RecordContinuation } from "@/components/evidence";
 import CertificateRegisterRecord from "@/components/routes/CertificateRegisterRecord";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Certificates",
   description:
     "Certifications and credentials earned by Hans Amoguis, including Eskwelabs AI Track, Cisco Networking Academy, and competitive programming.",
-  alternates: { canonical: "/certificates" },
-};
+  path: "/certificates",
+});
 
 export default function CertificatesPage() {
   const { totalCount, records } = getCertificateCollection();

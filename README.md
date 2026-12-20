@@ -15,7 +15,7 @@ I design and build production-minded full-stack web systems and AI-enabled produ
 This portfolio is built around **"Constructed Signal"**, an editorial visual language and a 6-stage **Evidence Ladder** narrative structure designed to present engineering capabilities through verified proof, system metrics, and technical artifacts.
 
 ### Key Highlights
-- **Evidence-Based Storytelling:** Native vertical document flow structured into distinct chapters (01 Identity, 02 Selected Work, 03 Capabilities, 04 Experience, 05 Presence, 06 Contact).
+- **Evidence-Based Storytelling:** Native vertical document flow structured into distinct chapters (01 Identity, 02 Selected Work, 03 Capabilities, 04 Experience, 05 Hackathon, 06 Presence, 07 Contact).
 - **Constructed Signal Visual Grammar:** High-contrast editorial layout with exposed structural grids, documentary artifact frames, and non-wrapping metadata badges.
 - **Dual-Theme Aesthetic System:** 
   - **Light Mode (Default):** Warm Ivory foundation (`#F3F0E9`) with Signal Red (`#E10600`) accent.
@@ -38,7 +38,6 @@ This portfolio is built around **"Constructed Signal"**, an editorial visual lan
 - **GSAP 3 + ScrollTrigger:** Desktop depth effects and compositor-unblocked parallax
 - **Framer Motion 12:** Structured text reveals, presence animations, and route handoff overlays
 - **Lenis 1.3:** Desktop smooth scrolling with capability-gated runtime policy
-- **@use-gesture/react:** Touch and pointer gesture utilities
 
 ---
 
@@ -68,7 +67,7 @@ app/
 ```
 
 ### Components Layout (`components/`)
-- `components/homepage/`: Scene components (`SceneIdentity`, `SceneFlagships`, `SceneExperience`, `ScenePresence`, `SceneContact`, `HomepageChapterNav`)
+- `components/homepage/`: Scene components (`SceneIdentity`, `SceneFlagships`, `SceneExperience`, `SceneHackathon`, `ScenePresence`, `SceneContact`, `HomepageChapterNav`)
 - `components/shell/`: Global layout frame (`PortfolioFrame`, `GlobalNav`, `MobileMenu`, `FooterFrame`, `ThemeControl`, `RouteHandoffOverlay`)
 - `components/routes/`: Route record templates (`ProjectCatalogueRecord`, `ProjectEvidenceBody`, `ExperienceCareerRecord`, `CertificateRegisterRecord`)
 - `components/evidence/`: Structural documentary widgets (`DocumentaryArtifact`, `ProofFigure`, `ScreenshotFrame`, `LiveProviderRegion`)

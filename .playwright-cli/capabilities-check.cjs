@@ -5,7 +5,7 @@ async page => {
   page.on("pageerror", error => errors.push(error.message));
   page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("http://localhost:3123/");
+  await page.goto("http://localhost:3000/");
   await page.locator('div[aria-hidden="true"][class*="z-[10000]"]').waitFor({ state: "hidden" });
   const names = ["AI products & RAG", "Workflow automation", "Full-stack web apps", "Business & ops systems"];
   const proofs = [
@@ -54,7 +54,7 @@ async page => {
 
   // Drive ordinary scrolling too, so reveal and Lenis regressions are visible.
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("http://localhost:3123/");
+  await page.goto("http://localhost:3000/");
   await page.locator('div[aria-hidden="true"][class*="z-[10000]"]').waitFor({ state: "hidden" });
   for (const theme of ["light", "dark"]) {
     await page.evaluate(theme => {

@@ -1,3 +1,4 @@
+import { PROVIDER_TIMEOUT_MS, isTimeout } from "@/lib/activity/config";
 import { ActivityConfigError, getSpotifyEnv } from "@/lib/activity/env";
 import type {
   ActivityErrorCode,
@@ -132,6 +133,7 @@ function mapTrack(
 }
 
 function toErrorCode(error: unknown): ActivityErrorCode {
+  if (isTimeout(error)) return "provider_unavailable";
   if (!(error instanceof Error)) return "internal_error";
 
   if (error.message === "auth_failed") return "auth_failed";
@@ -158,6 +160,7 @@ async function getSpotifyAccessToken() {
       grant_type: "refresh_token",
       refresh_token: refreshToken,
     }).toString(),
+    signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
   });
 
   if (!response.ok) {
@@ -193,6 +196,7 @@ async function fetchSpotifyEndpoint(accessToken: string, url: string) {
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
+    signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
   });
 }
 

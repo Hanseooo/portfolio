@@ -76,9 +76,11 @@ export default function HeroCompass({ containerId }: { containerId: string }) {
       draw(angle);
     };
 
+    // No direct layout() call: reading clientWidth here forces a whole-page layout in
+    // the middle of hydration. The observer's first callback comes after the
+    // browser's own layout and before paint, so the first frame is still drawn.
     const resize = new ResizeObserver(layout);
     resize.observe(ribbon);
-    layout();
 
     if (tier !== "full-desktop") return () => resize.disconnect();
 

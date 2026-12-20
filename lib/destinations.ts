@@ -25,6 +25,7 @@ export type DestinationId =
   | "scene-flagships"
   | "scene-stack"
   | "scene-experience"
+  | "scene-hackathon"
   | "scene-presence"
   | "scene-contact";
 
@@ -106,19 +107,26 @@ export const DESTINATIONS: Record<DestinationId, PortfolioDestination> = {
     label: "04 Experience",
     accessibleName: "Go to section 04 Experience",
   },
+  "scene-hackathon": {
+    id: "scene-hackathon",
+    pathname: "/",
+    fragment: "hackathon",
+    label: "05 Hackathon",
+    accessibleName: "Go to section 05 Hackathon",
+  },
   "scene-presence": {
     id: "scene-presence",
     pathname: "/",
     fragment: "presence",
-    label: "05 Presence",
-    accessibleName: "Go to section 05 Presence",
+    label: "06 Presence",
+    accessibleName: "Go to section 06 Presence",
   },
   "scene-contact": {
     id: "scene-contact",
     pathname: "/",
     fragment: "contact",
-    label: "06 Contact",
-    accessibleName: "Go to section 06 Contact",
+    label: "07 Contact",
+    accessibleName: "Go to section 07 Contact",
   },
 } as const;
 
@@ -128,6 +136,7 @@ export const HOMEPAGE_CHAPTER_SEQUENCE = [
   "scene-flagships",
   "scene-stack",
   "scene-experience",
+  "scene-hackathon",
   "scene-presence",
   "scene-contact",
 ] as const satisfies readonly DestinationId[];

@@ -1,17 +1,21 @@
 // lib/content/homepage-projections.ts
 
 /**
- * Named content projections for the six homepage scenes.
+ * Named content projections for the seven homepage scenes.
  * These are DETERMINISTIC views of authoritative records.
  * They do NOT create new factual claims.
  */
 
+import teamGroup from "@/app/assets/projects/plantrace/team-group.webp";
 import type { StaticImageData } from "next/image";
 import hansPortrait from "@/app/assets/myImages/hans.webp";
 import hansPortraitDark from "@/app/assets/myImages/hans2.webp";
 import { projects } from "@/lib/projects";
 import { experience, type ExperienceRecord } from "@/lib/experience";
 import { certificates } from "@/lib/certificates";
+import { HACKATHON, BUILD_NIGHT_MOMENTS, CODE_FREEZE } from "@/lib/hackathon";
+import { PLANTRACE_COMMITS } from "@/lib/plantrace-commits";
+import { DESTINATIONS } from "@/lib/destinations";
 import { EMAIL_ADDRESS, LINKEDIN_URL, GITHUB_URL } from "@/components/utils/externalLinks";
 import type {
   ProofFigure,
@@ -108,14 +112,19 @@ export const AVAILABILITY = "Open to work · Full-time & freelance · Davao, PH 
 export const SITE_DESCRIPTION =
   "Hans Amoguis builds applied AI products end to end, from LangGraph pipelines and RAG to the Next.js and FastAPI apps around them.";
 
-/** Projects with a live link, counted from the records so the figure can't drift. More live on GitHub. */
-function liveProductsProof(): ProofFigure {
-  const live = projects.filter((project) => project.live);
+/** The hackathon win; links to chapter 05, where the build night is drawn. */
+function hackathonProof(): ProofFigure {
+  // Event name before ": Hackathon Edition", the card's room allows no more.
+  const event = HACKATHON.event.split(":")[0];
   return {
-    value: String(live.length),
-    label: "live products, more on GitHub",
-    attribution: "Projects",
-    source: { source: "lib/projects.ts", recordId: live.map((project) => project.slug).join(",") },
+    value: HACKATHON.result,
+    label: event,
+    attribution: "Hackathon · Nov 2026",
+    source: { source: "lib/hackathon.ts", recordId: "HACKATHON" },
+    link: {
+      destination: "scene-hackathon",
+      accessibleName: `${HACKATHON.result}, ${event} hackathon. ${DESTINATIONS["scene-hackathon"].accessibleName}`,
+    },
   };
 }
 
@@ -132,10 +141,10 @@ export function getHomepageIdentity(): HomepageIdentityProjection {
     name: "Hans Amoguis",
     roleStatement: SITE_HEADLINE,
     introduction:
-      "I build maintainable full-stack and AI products with clear architecture, clean implementation, and practical user experience.",
+      "IT student at Holy Cross of Davao College, graduating 2027. I build maintainable full-stack and AI products with clear architecture, clean implementation, and practical user experience.",
     immediateProof: [
       leDouxProof,
-      liveProductsProof(),
+      hackathonProof(),
       {
         value: String(BUILDING_SINCE),
         label: "from coursework to client work",
@@ -249,6 +258,80 @@ export function getHomepageExperience(): HomepageExperienceProjection {
       image: eskwelabsCert.image,
       credentialUrl: eskwelabsCert.credentialUrl,
       source: { source: "lib/certificates.ts", recordId: eskwelabsCert.slug },
+    },
+  };
+}
+
+// ─── Scene 05: Hackathon ────────────────────────────────────────────
+
+export interface BuildNightMoment {
+  at: string;
+  /** HH:MM sliced from the +08:00 ISO string, so server and client render the same label. */
+  time: string;
+  label: string;
+  freeze?: true;
+}
+
+export interface HomepageHackathonProjection {
+  heading: string;
+  intro: string;
+  start: string;
+  end: string;
+  /** One per commit, oldest first; `lines` as in PLANTRACE_COMMITS. */
+  ticks: { at: string; lines: number }[];
+  maxLines: number;
+  moments: BuildNightMoment[];
+  result: {
+    photo: { image: StaticImageData; alt: string };
+    value: string;
+    event: string;
+    dates: string;
+    organizedBy: string;
+    teamName: string;
+    field: string;
+    members: readonly { name: string; role: string }[];
+    projectHref: string;
+    projectLinkLabel: string;
+  };
+}
+
+function requireCommit(sha: string) {
+  const commit = PLANTRACE_COMMITS.find((record) => record.sha === sha);
+  if (!commit) {
+    throw new Error(`Homepage projection requires PlanTrace commit: ${sha}`);
+  }
+  return commit;
+}
+
+export function getHomepageHackathon(): HomepageHackathonProjection {
+  const ticks = PLANTRACE_COMMITS.map(({ at, lines }) => ({ at, lines }));
+  const start = ticks[0].at;
+  const end = ticks[ticks.length - 1].at;
+  return {
+    heading: "One night. One build.",
+    intro: `PlanTrace, ${HACKATHON.descriptor}, built by me as sole developer for team ${HACKATHON.teamName}, from the first spec at ${start.slice(11, 16)} to the last merge at ${end.slice(11, 16)}. Every tick is one of its ${ticks.length} commits, drawn as tall as the lines it changed.`,
+    start,
+    end,
+    ticks,
+    maxLines: Math.max(...ticks.map((tick) => tick.lines)),
+    moments: [
+      ...BUILD_NIGHT_MOMENTS.map(({ sha, label }) => {
+        const { at } = requireCommit(sha);
+        return { at, time: at.slice(11, 16), label };
+      }),
+      { at: CODE_FREEZE.at, time: CODE_FREEZE.at.slice(11, 16), label: CODE_FREEZE.label, freeze: true as const },
+    ],
+    result: {
+      photo: { image: teamGroup, alt: "Four people standing together, one holding the Overall Champion certificate" },
+      value: HACKATHON.result,
+      event: HACKATHON.event,
+      dates: HACKATHON.dates,
+      organizedBy: `Organized by DICE, opening ${HACKATHON.occasion}`,
+      field: HACKATHON.field,
+      teamName: HACKATHON.teamName,
+      members: HACKATHON.members,
+      projectHref: `/projects/${HACKATHON.projectSlug}`,
+      projectLinkLabel: "See PlanTrace",
     },
   };
 }

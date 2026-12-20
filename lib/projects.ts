@@ -1,4 +1,8 @@
 // lib/projects.ts
+import planTraceFindings from "@/app/assets/projects/plantrace/screen-findings.webp";
+import planTraceMatrix from "@/app/assets/projects/plantrace/screen-ccc-matrix.webp";
+import { DESTINATIONS, getDestinationHref } from "@/lib/destinations";
+import { HACKATHON_AWARD } from "@/lib/hackathon";
 import simplyNoteHero from "@/app/assets/projects/simplyNote/hero.webp"
 import simplyNote1 from "@/app/assets/projects/simplyNote/1.webp";
 import simplyNote2 from "@/app/assets/projects/simplyNote/2.webp";
@@ -154,6 +158,8 @@ export type Project = {
     gallery: StaticImageData[];
     github?: string;
     live?: string;
+    /** A recorded result, shown in the Brief and linked to its evidence. */
+    award?: { text: string; href: string };
     client?: string;
     clientConsent?: boolean;
     /** ISO date of the last content change; sitemap falls back to CONTENT_UPDATED */
@@ -192,7 +198,7 @@ export const projects: Project[] = [
       "Research console for browsing generation runs, scene splits, and character references",
       "Character-identity labelling with conflict adjudication, scored with precision, recall, and F1",
     ],
-    role: "Solo developer, 3-person research team",
+    role: "Solo developer, with 3 researchers",
     kind: "Capstone",
     stack: [
       "Next.js 16",
@@ -377,6 +383,36 @@ export const projects: Project[] = [
     live: "https://www.clarift.me/",
   },
   {
+    slug: "plantrace",
+    title: "PlanTrace",
+    subtitle: "A plan consistency checker for city LGUs",
+    heroImage: planTraceFindings,
+    ogImageSrc: "app/assets/projects/plantrace/screen-findings.webp",
+    year: "2026",
+    problem:
+      "A city's plans (CLUP, CDP, LDIP, AIP, LDRRMP, LCCAP) should connect, but offices often write them separately. The same project shows up twice with different costs, investment-plan projects have no parent in the development plan, and projects clash with each other or with land use and hazard zones. Planners find these by hand, including the Conflict-Compatibility-Complementarity (CCC) test, which compares projects pair by pair.",
+    technicalDecisions: [],
+    overview:
+      "PlanTrace is a plan consistency checker for city LGUs. A planner uploads the city's plans, AI extracts every program, project and activity (PPA) into one table, and the planner confirms it. Four checks then run: duplicates, orphans, CCC pairs and zone conflicts. Each finding shows its reason and source page, and a person confirms or rejects it. Built overnight for City Planning and Development Office staff in Davao Region, on a synthetic demo city. Commits under Aaron's GitHub account came from his laptop, which I used as a second machine to work in parallel.",
+    features: [
+      "Duplicate check across plans",
+      "Orphan check for projects with no parent in the development plan",
+      "CCC pairs, as a matrix with Excel export",
+      "Zone conflict check",
+      "Editable PPA table with the source page beside each row",
+    ],
+    role: "Sole developer, team of 3",
+    kind: "Hackathon",
+    stack: ["Next.js", "FastAPI", "PostgreSQL (Supabase)", "LangChain"],
+    integrations: ["Gemini", "OpenRouter"],
+    pipeline: { steps: ["Upload", "Extract", "Confirm", "Check", "Review", "Export"].map((label) => ({ label })) },
+    gallery: [planTraceFindings, planTraceMatrix],
+    github: "https://github.com/Hanseooo/PlanTrace",
+    live: "https://plan-trace-gov.vercel.app",
+    award: { text: HACKATHON_AWARD, href: getDestinationHref(DESTINATIONS["scene-hackathon"]) },
+    updated: "2026-12-19",
+  },
+  {
     slug: "simply-note",
     title: "SimplyNote",
     subtitle:
@@ -481,16 +517,16 @@ export const projects: Project[] = [
     technicalDecisions: [
       "Role-based access at the API layer, not just the UI: admin-only endpoints validate the role on every request so a user who inspects the frontend cannot call moderation routes directly.",
       "Cloudinary for image uploads: offloads resizing and storage from the Django server, keeping the API layer stateless and the server footprint small.",
-      "Real-time notifications via polling rather than WebSockets: the notification surface (claim updates, report status) does not need sub-second latency, and polling avoids maintaining a persistent connection on a shared hosting environment.",
+      "Notifications by polling rather than WebSockets: the notification surface (claim updates, report status) does not need sub-second latency, and polling avoids maintaining a persistent connection on a shared hosting environment.",
     ],
     overview:
-      "HCDC Lost and Found Management System is a full-stack web application built as an academic project to streamline lost and found reporting within an organization. The platform allows users to report lost or found items, upload images, interact through claims and comments, and receive real-time notifications. An admin dashboard enables moderation, report validation, and status management to ensure accurate and secure item recovery.",
+      "HCDC Lost and Found Management System is a full-stack web application built as an academic project to streamline lost and found reporting within an organization. The platform allows users to report lost or found items, upload images, interact through claims and comments, and get notified of updates. An admin dashboard enables moderation, report validation, and status management to ensure accurate and secure item recovery.",
     features: [
       "User authentication and profile management",
       "Create and manage lost and found item reports",
       "Image uploads using Cloudinary",
       "Item claiming system with activity and resolution logs",
-      "Real-time notifications for claims and report updates",
+      "Notifications for claims and report updates",
       "Commenting system for report discussions",
       "Admin dashboard for report review, approval, and moderation",
       "Role-based access control (user and admin roles)",

@@ -5,7 +5,7 @@ async (page) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   let release; const gate = new Promise((r) => (release = r));
   await page.route("**/api/activity/**", async (route) => { await gate; await route.continue(); });
-  await page.goto("http://localhost:3123/", { waitUntil: "domcontentloaded" });
+  await page.goto("http://localhost:3000/", { waitUntil: "domcontentloaded" });
   await page.locator("#provider-github").scrollIntoViewIfNeeded();
   await page.waitForSelector("#provider-github article[aria-busy=true]");
   const reduced = await page.$eval("#provider-github article", (el) => getComputedStyle(el).animationName);

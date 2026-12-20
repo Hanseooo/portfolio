@@ -76,13 +76,13 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   // Build continuation targets
   const prevTarget = project.prevSlug
     ? {
-        label: `← Previous`,
+        label: getProjectDetail(project.prevSlug)?.title ?? "Previous",
         href: `/projects/${project.prevSlug}`,
       }
     : null;
   const nextTarget = project.nextSlug
     ? {
-        label: `Next →`,
+        label: getProjectDetail(project.nextSlug)?.title ?? "Next",
         href: `/projects/${project.nextSlug}`,
       }
     : null;

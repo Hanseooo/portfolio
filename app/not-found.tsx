@@ -16,6 +16,8 @@ export default function NotFound() {
       data-utility-priority="immediate"
       className="mx-auto max-w-[1400px] px-[var(--cs-gutter-portfolio)] py-16 md:py-24"
     >
+      {/* not-found.tsx takes no metadata export; React hoists this into <head>. */}
+      <title>Page Not Found | Hans Amoguis</title>
       {/* Signal rule */}
       <div className="h-0.5 w-16 bg-[color:var(--cs-signal)] md:w-24" aria-hidden="true" />
 

@@ -51,8 +51,8 @@ Test: every changed line traces to the request.
 ---
 
 ## Project Context
-- Stack: `Next.js 16 + React 19 + TypeScript + Tailwind CSS v4 + Framer Motion + GSAP + Lenis + @use-gesture/react + Radix UI + shadcn/ui` (evidence: `package.json`)
-- Architecture: Single-page portfolio (`app/` router) with chapter-based storytelling sections. Components live in `components/sections/`, `components/layout/`, `components/ui/`, `components/providers/`, `components/transitions/`, `components/dialogs/`, `components/projects/`, `components/certificates/`, `components/cards/`, `components/seo/`, and `components/utils/`. Animation utilities in `lib/motion.ts` and `lib/gsap.ts`. Lenis drives smooth scroll; @use-gesture/react handles gesture input. Server code is small and runs on Vercel: `app/api/activity/*` route handlers (live GitHub/Discord data) and the contact Server Action `app/actions/contact.ts` (Turnstile check, then Resend). Its env vars: `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
+- Stack: `Next.js 16 + React 19 + TypeScript + Tailwind CSS v4 + Framer Motion + GSAP + Lenis + Radix UI + shadcn/ui` (evidence: `package.json`)
+- Architecture: Single-page portfolio (`app/` router) with chapter-based storytelling sections. Components live in `components/sections/`, `components/layout/`, `components/ui/`, `components/providers/`, `components/transitions/`, `components/dialogs/`, `components/projects/`, `components/certificates/`, `components/cards/`, `components/seo/`, and `components/utils/`. Animation utilities in `lib/motion.ts` and `lib/gsap.ts`. Lenis drives smooth scroll. Server code is small and runs on Vercel: `app/api/activity/*` route handlers (live GitHub/Discord data) and the contact Server Action `app/actions/contact.ts` (Turnstile check, then Resend). Its env vars: `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
 - Critical paths: Animation smoothness and scroll behavior are the highest-risk regression areas. No auth or billing. The contact form is a security path: `lib/contact/validate.ts` (server-side validation, honeypot, minimum fill time) and the Turnstile check in `app/actions/contact.ts`.
 
 ## Documentation Map
@@ -74,7 +74,7 @@ Test: every changed line traces to the request.
 - Dev server: `pnpm dev` (evidence: `package.json` scripts)
 - Unit tests: `pnpm test` (Vitest, `*.test.ts` beside the code)
 - Integration/E2E: no runner. Browser checks are `.playwright-cli/*-check.cjs` scripts run with `playwright-cli run-code --filename=<script>` against `pnpm dev`
-- Pre-merge verify: `pnpm test && pnpm lint && pnpm build`
+- Pre-merge verify: `pnpm test && pnpm lint && pnpm build` (CI runs the same on pushes to main and on pull requests: `.github/workflows/ci.yml`)
 
 ## Tooling Lock
 - Canonical package manager: `pnpm` (evidence: `pnpm-lock.yaml`)

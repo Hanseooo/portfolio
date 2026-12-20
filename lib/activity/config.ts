@@ -29,3 +29,11 @@ export const activityConfig = {
     120
   ),
 };
+
+/** Per provider call: a hung provider ends in a fallback card instead of holding the route open. */
+export const PROVIDER_TIMEOUT_MS = 5_000;
+
+/** The rejection `AbortSignal.timeout` produces when the limit runs out. */
+export function isTimeout(error: unknown) {
+  return error instanceof DOMException && error.name === "TimeoutError";
+}

@@ -36,8 +36,8 @@ function buildClientErrorResponse<T>(
 }
 
 /**
- * Polls `url` every `intervalMs`, but only while `active`. Scene 05 sits near
- * the bottom of a six-scene page; without the gate a visible tab parked on the
+ * Polls `url` every `intervalMs`, but only while `active`. Scene 06 sits near
+ * the bottom of a seven-scene page; without the gate a visible tab parked on the
  * hero still fired two requests every 20s for the life of the session.
  *
  * One fetch happens on mount so the first paint has data, and each re-entry

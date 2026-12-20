@@ -26,7 +26,7 @@ export default function SceneContact({ data }: SceneContactProps) {
   return (
     <HomepageSceneFrame
       id={SECTION_IDS.contact}
-      sceneNumber="06"
+      sceneNumber="07"
       heading="Contact"
       ownsHeading
       surface="foundation"

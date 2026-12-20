@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import { Fragment } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { PageFamilyFrame, CompactMasthead } from "@/components/frames";
@@ -10,12 +11,14 @@ import StructuredReveal from "@/components/motion/StructuredReveal";
 import ScenePresenceClient from "@/components/homepage/ScenePresenceClient";
 import { AVAILABILITY, BUILDING_SINCE, getHomepagePersonal } from "@/lib/content/homepage-projections";
 import { DESTINATIONS, getDestinationHref } from "@/lib/destinations";
+import { HACKATHON } from "@/lib/hackathon";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "About",
-  description: "Meet Hans Amoguis (Hanseo): focused on applied AI, system design, and cloud architecture, learning through building and tech communities.",
-  alternates: { canonical: "/about" },
-};
+  description:
+    "Meet Hans Amoguis (Hanseo): focused on applied AI, system design, and cloud architecture, learning through building and tech communities.",
+  path: "/about",
+});
 
 const proofLinks = [
   { destination: DESTINATIONS.projects, label: "Explore my projects", detail: "AI products, web apps, and business systems." },
@@ -75,8 +78,8 @@ export default function AboutPage() {
         <div className="space-y-10 md:col-span-7">
           <StructuredReveal recipe="evidence-section">
           <section aria-labelledby="about-focus">
-            <h2 id="about-focus" className="max-w-[12ch] font-[family-name:var(--font-display)] text-[clamp(2.75rem,5vw,4.5rem)] font-black uppercase leading-[0.95] tracking-tight text-[color:var(--cs-text-primary)]">Learning by <span className="text-[color:var(--cs-signal-text)]">building.</span></h2>
-            <p className="mt-6 max-w-prose text-base leading-relaxed text-[color:var(--cs-text-secondary)]">I&apos;m Hans, an Information Technology student at Holy Cross of Davao College. I started programming in 2023 and participated in the <HandoffLink href="/certificates/national-programming-challenge-2024" className={evidenceLinkClass}>National Programming Challenge 2024, organized by CodeChum</HandoffLink>.</p>
+            <h2 id="about-focus" className="max-w-[12ch] font-[family-name:var(--font-display)] text-[clamp(2.75rem,5vw,4.5rem)] font-black uppercase leading-[0.95] tracking-tight text-[color:var(--cs-text-primary)]">Learning by <span className="text-[color:var(--cs-signal)]">building.</span></h2>
+            <p className="mt-6 max-w-prose text-base leading-relaxed text-[color:var(--cs-text-secondary)]">I&apos;m Hans, an Information Technology student at Holy Cross of Davao College. I started programming in 2023 and participated in the <HandoffLink href="/certificates/national-programming-challenge-2024" className={evidenceLinkClass}>National Programming Challenge 2024, organized by CodeChum</HandoffLink>. In November 2026, my team {HACKATHON.teamName} won <HandoffLink href={getDestinationHref(DESTINATIONS["scene-hackathon"])} className={evidenceLinkClass}>{HACKATHON.result} at the {HACKATHON.event}</HandoffLink> with PlanTrace, {HACKATHON.descriptor} that I built as the sole developer.</p>
             <p className="mt-4 max-w-prose text-base leading-relaxed text-[color:var(--cs-text-secondary)]">Today, I&apos;m focused on applied AI while deepening my understanding of system design and cloud architecture. I learn something new every day and keep refining how I build.</p>
           </section>
           </StructuredReveal>

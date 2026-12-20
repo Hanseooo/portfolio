@@ -1,13 +1,13 @@
 // eslint-disable-next-line @typescript-eslint/no-unused-expressions -- Playwright CLI evaluates this function.
 async page => {
   // Contact form check (issue #22). The form lives in a modal opened by "Write a message".
-  // Run against `pnpm dev -p 3123` (or `next start -p 3123`) started with Cloudflare's
+  // Run against `pnpm dev` (or `next start -p 3000`) started with Cloudflare's
   // always-pass Turnstile test keys and CONTACT_TO_EMAIL=delivered@resend.dev.
   // Scenario 2 reports UNVERIFIED, not PASS, when the send fails: that is expected when the dev
   // server has no RESEND_API_KEY. With a key set, UNVERIFIED means the send failed.
   // Run: playwright-cli -s=contact open, then
   //      playwright-cli -s=contact run-code --filename=.playwright-cli/contact-form-check.cjs
-  const BASE = "http://localhost:3123";
+  const BASE = "http://localhost:3000";
   const VISITOR = "check@example.com";
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const errors = [];

@@ -2,6 +2,7 @@
 
 import type { StaticImageData } from "next/image";
 import type { ProjectKind } from "@/lib/projects";
+import type { DestinationId } from "@/lib/destinations";
 
 /** Source-identity tracing — every projected value carries provenance. */
 export interface SourceIdentity {
@@ -21,6 +22,8 @@ export interface ProofFigure {
   attribution: string;
   /** Source tracing */
   source: SourceIdentity;
+  /** Makes the figure a link to a homepage chapter */
+  link?: { destination: DestinationId; accessibleName: string };
 }
 
 /** A concise project record for homepage use. */

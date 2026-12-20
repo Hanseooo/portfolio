@@ -90,4 +90,44 @@ describe("sendContactMessage", () => {
     expect(callsTo(SITEVERIFY_URL)).toHaveLength(1);
     expect(callsTo(RESEND_URL)).toEqual([]);
   });
+
+  describe("when a provider never answers", () => {
+    const values = { reason: "Hiring", name: "Ada Lovelace", email: "ada@example.com", message: "Hello there." };
+    // Accepts the connection and never responds: only an abort ends it.
+    const hang = (_input: RequestInfo | URL, init?: RequestInit) =>
+      new Promise<Response>((_resolve, reject) => {
+        const signal = init?.signal;
+        if (signal?.aborted) return reject(signal.reason);
+        signal?.addEventListener("abort", () => reject(signal.reason));
+      });
+
+    beforeEach(() => {
+      // The clock boundary: every time limit has already run out.
+      vi.spyOn(AbortSignal, "timeout").mockImplementation(() => {
+        const controller = new AbortController();
+        controller.abort(new DOMException("The operation timed out.", "TimeoutError"));
+        return controller.signal;
+      });
+      vi.spyOn(console, "error").mockImplementation(() => {});
+    });
+
+    it("gives up on siteverify with the send error, not the challenge one, and never calls Resend", async () => {
+      fetchStub.mockImplementation(hang);
+
+      const result = await sendContactMessage({ status: "idle" }, submission());
+
+      expect(result).toEqual({ status: "error", reason: "send", values });
+      expect(callsTo(RESEND_URL)).toEqual([]);
+    }, 1000);
+
+    it("gives up on Resend with the send error and keeps the message", async () => {
+      fetchStub.mockImplementation(async (input, init) =>
+        String(input) === SITEVERIFY_URL ? Response.json({ success: true }) : hang(input, init),
+      );
+
+      const result = await sendContactMessage({ status: "idle" }, submission());
+
+      expect(result).toEqual({ status: "error", reason: "send", values });
+    }, 1000);
+  });
 });

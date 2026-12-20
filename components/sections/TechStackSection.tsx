@@ -191,10 +191,10 @@ export default function TechStackSection({ id, capabilities }: { id: string; cap
                   <motion.li 
                     key={idx} 
                     {...fadeUpReveal(reducedMotion, 0.4 + (idx * 0.05))}
-                    className="flex items-center gap-2 sm:gap-3"
+                    className="flex items-baseline gap-2 sm:gap-3"
                   >
                     <span className="text-primary dark:text-zinc-400 shrink-0" aria-hidden="true">{`>`}</span>
-                    <span className="opacity-90 truncate">{item}</span>
+                    <span className="opacity-90 min-w-0 break-words">{item}</span>
                   </motion.li>
                 ))}
               </ul>

@@ -75,7 +75,7 @@
   --cs-structural-line: rgba(21, 21, 21, 0.15);
   --cs-structural-line-strong: rgba(21, 21, 21, 0.4);
   --cs-signal: #E10600;
-  --cs-signal-text: #E10600;
+  --cs-signal-text: #C00500;
   --cs-signal-inverse: #FFFFFF;
   --cs-raised-neutral: #EDE9E3;
   --cs-focus-ring: #E10600;
@@ -1055,4 +1055,14 @@ article:has(.local-nav-bar) .scroll-target {
 /* Contact field error: the underline redraws from the left in error red (ContactForm). */
 @keyframes field-invalid {
   from { scale: 0 1; }
+}
+
+/* Arrival cover (BrandedArrival): script removes it within ~1.5s of hydration. If the
+   scripts never run, this takes it out of the way on its own. No-JS visits never see
+   it at all (noscript rule in app/layout.tsx). */
+[data-arrival-cover] {
+  animation: arrival-failsafe 0s linear 4s forwards;
+}
+@keyframes arrival-failsafe {
+  to { visibility: hidden; pointer-events: none; }
 }
